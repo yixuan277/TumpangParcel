@@ -8,6 +8,7 @@ import type { Parcel } from "@/lib/types";
 import { CancelRequestButton } from "./cancel-button";
 import { AcceptedSection } from "./accepted-section";
 import { RunnerCollectedActions } from "./runner-collected-actions";
+import { TipReceivedButton } from "./tip-received-button";
 
 async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -131,42 +132,127 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
         </p>
       )}
 
-      {p.status === "DELIVERED" && isOwner && p.dropoff_photo_path && (
-        <OwnerDeliveredPhoto parcelId={p.id} path={p.dropoff_photo_path} />
+      {p.status === "DELIVERED" && isOwner && (
+        <OwnerDelivered
+          parcelId={p.id}
+          path={p.dropoff_photo_path}
+          tipRm={p.tip_rm}
+          tipPaid={p.tip_paid}
+          runnerName={(await counterpartName(supabase, p.id)) ?? "your runner"}
+        />
       )}
       {p.status === "DELIVERED" && isRunner && (
-        <p className="rounded-2xl bg-green-50 p-4 text-green-800 shadow-sm">
-          Delivered! 🎉 Tip settlement comes in the next build.
-        </p>
+        <div className="flex flex-col gap-2">
+          <p className="rounded-2xl bg-green-50 p-4 text-green-800 shadow-sm">
+            Delivered! 🎉
+          </p>
+          {p.tip_rm > 0 && !p.tip_paid && (
+            <TipReceivedButton parcelId={p.id} tipRm={p.tip_rm} />
+          )}
+          {p.tip_paid && (
+            <p className="text-center text-sm font-semibold text-green-700">
+              Tip received ✅
+            </p>
+          )}
+        </div>
       )}
     </>
   );
 }
 
-async function OwnerDeliveredPhoto({
+async function counterpartName(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  parcelId: string,
+): Promise<string | null> {
+  const { data } = await supabase.rpc("get_counterpart", {
+    p_parcel_id: parcelId,
+  });
+  return data?.[0]?.name ?? null;
+}
+
+async function OwnerDelivered({
   parcelId,
   path,
+  tipRm,
+  tipPaid,
+  runnerName,
 }: {
   parcelId: string;
-  path: string;
+  path: string | null;
+  tipRm: number;
+  tipPaid: boolean;
+  runnerName: string;
 }) {
   const supabase = await createClient();
-  const { data } = await supabase.storage
-    .from("dropoff-photos")
-    .createSignedUrl(path, 600);
-  if (!data) {
-    return <p className="text-sm text-red-600">Could not load the drop-off photo.</p>;
+  let qrUrl: string | null = null;
+
+  const { data: counterpart } = await supabase.rpc("get_counterpart", {
+    p_parcel_id: parcelId,
+  });
+  const qrPath = counterpart?.[0]?.duitnow_qr_path ?? null;
+  if (qrPath) {
+    const { data } = await supabase.storage
+      .from("duitnow-qr")
+      .createSignedUrl(qrPath, 600);
+    qrUrl = data?.signedUrl ?? null;
   }
+
+  let photoUrl: string | null = null;
+  if (path) {
+    const { data } = await supabase.storage
+      .from("dropoff-photos")
+      .createSignedUrl(path, 600);
+    photoUrl = data?.signedUrl ?? null;
+  }
+
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-sm">
-      <p className="mb-2 text-sm font-bold">Delivered to your drop-off point 🎉</p>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={data.signedUrl}
-        alt={`Drop-off photo for parcel ${parcelId}`}
-        className="max-h-72 w-full rounded-xl object-cover"
-      />
-    </div>
+    <>
+      <div className="rounded-2xl bg-amber-50 p-4 shadow-sm">
+        <p className="text-lg font-bold">Delivered! 🎉</p>
+        <p className="mt-1 text-base">
+          Please tip <span className="font-bold">RM{tipRm}</span> to{" "}
+          <span className="font-bold">{runnerName}</span>.
+        </p>
+        {qrUrl ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={qrUrl}
+              alt={`${runnerName}'s DuitNow QR`}
+              className="mx-auto mt-3 max-h-72 rounded-xl bg-white object-contain p-2"
+            />
+            <a
+              href={qrUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 flex min-h-[44px] items-center justify-center rounded-full bg-amber-500 px-4 py-3 text-sm font-bold text-gray-900"
+            >
+              Save QR (open image)
+            </a>
+          </>
+        ) : (
+          <p className="mt-3 text-sm text-amber-800">
+            The runner hasn&apos;t added a DuitNow QR yet — pay them another way.
+          </p>
+        )}
+        {tipPaid && (
+          <p className="mt-3 text-center text-sm font-bold text-green-700">
+            Tip received ✅
+          </p>
+        )}
+      </div>
+      {photoUrl && (
+        <div className="rounded-2xl bg-white p-4 shadow-sm">
+          <p className="mb-2 text-sm font-bold">Drop-off photo</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={photoUrl}
+            alt={`Drop-off photo for parcel ${parcelId}`}
+            className="max-h-72 w-full rounded-xl object-cover"
+          />
+        </div>
+      )}
+    </>
   );
 }
 
