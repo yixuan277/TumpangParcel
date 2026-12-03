@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
@@ -15,8 +15,22 @@ import {
 const inputClass =
   "min-h-[44px] w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-base outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/30";
 
+type ParseData = {
+  courier: string | null;
+  tracking_last4: string | null;
+  recipient_name: string | null;
+  size_guess: "SMALL" | "MEDIUM" | "LARGE" | null;
+};
+
+const AI_FILLED = "border-teal-600 bg-teal-50";
+
 export default function NewRequestForm() {
   const router = useRouter();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [screenshot, setScreenshot] = useState<File | null>(null);
+  const [parsing, setParsing] = useState(false);
+  const [parseNote, setParseNote] = useState<string | null>(null);
+  const [aiFilled, setAiFilled] = useState<Record<string, boolean>>({});
   const [recipientName, setRecipientName] = useState("");
   const [courier, setCourier] = useState<string>(COURIER_OPTIONS[0]);
   const [trackingLast4, setTrackingLast4] = useState("");
@@ -27,6 +41,54 @@ export default function NewRequestForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  async function handleScreenshot(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setScreenshot(file);
+    setParsing(true);
+    setParseNote(null);
+    setAiFilled({});
+    try {
+      const fd = new FormData();
+      fd.append("image", file);
+      const res = await fetch("/api/parse-screenshot", { method: "POST", body: fd });
+      const json = (await res.json()) as { ok: boolean; data?: ParseData; error?: string };
+      if (!json.ok || !json.data) {
+        setParseNote(json.error ?? "Couldn't read it, please fill in manually.");
+        return;
+      }
+      const d = json.data;
+      const filled: Record<string, boolean> = {};
+      if (d.recipient_name) {
+        setRecipientName(d.recipient_name);
+        filled.recipientName = true;
+      }
+      if (d.courier) {
+        setCourier(d.courier);
+        filled.courier = true;
+      }
+      if (d.tracking_last4) {
+        setTrackingLast4(d.tracking_last4);
+        filled.trackingLast4 = true;
+      }
+      if (d.size_guess) {
+        setSize(d.size_guess);
+        filled.size = true;
+      }
+      setAiFilled(filled);
+      setParseNote(
+        Object.keys(filled).length > 0
+          ? "Filled by AI — please check."
+          : "Couldn't find the details in that screenshot. Please fill in manually.",
+      );
+    } catch {
+      setParseNote("Couldn't read it, please fill in manually.");
+    } finally {
+      setParsing(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -79,8 +141,46 @@ export default function NewRequestForm() {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
       <div className="rounded-2xl bg-white p-4 shadow-sm">
+        <h2 className="mb-1 text-sm font-bold uppercase tracking-wide text-gray-500">
+          1 · Screenshot (optional)
+        </h2>
+        <p className="mb-3 text-sm text-gray-600">
+          Upload your Shopee/SPX/Lazada &quot;Delivered&quot; screenshot and we&apos;ll
+          prefill the form.
+        </p>
+        <input
+          ref={fileRef}
+          id="screenshot"
+          type="file"
+          accept="image/*"
+          onChange={handleScreenshot}
+          className="hidden"
+        />
+        <label
+          htmlFor="screenshot"
+          className="flex min-h-[44px] cursor-pointer items-center justify-center rounded-full border border-teal-700 bg-white px-4 py-3 text-sm font-bold text-teal-700"
+        >
+          {parsing ? "Reading screenshot…" : screenshot ? "Choose another image" : "Upload screenshot"}
+        </label>
+        {screenshot && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={URL.createObjectURL(screenshot)}
+            alt="Uploaded screenshot"
+            className="mt-3 max-h-48 w-full rounded-xl object-contain"
+          />
+        )}
+        {parsing && <p className="mt-2 text-sm text-gray-500">Reading screenshot…</p>}
+        {parseNote && (
+          <p className={`mt-2 text-sm ${parseNote.startsWith("Filled by AI") ? "text-teal-700" : "text-amber-700"}`}>
+            {parseNote}
+          </p>
+        )}
+      </div>
+
+      <div className="rounded-2xl bg-white p-4 shadow-sm">
         <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-gray-500">
-          Parcel details
+          2 · Parcel details
         </h2>
         <div className="flex flex-col gap-3">
           <div>
@@ -89,11 +189,14 @@ export default function NewRequestForm() {
             </label>
             <input
               id="recipientName"
-              className={inputClass}
+              className={`${inputClass} ${aiFilled.recipientName ? AI_FILLED : ""}`}
               value={recipientName}
               onChange={(e) => setRecipientName(e.target.value)}
               placeholder="The name printed on the parcel"
             />
+            {aiFilled.recipientName && (
+              <p className="mt-1 text-xs text-teal-700">Filled by AI — please check.</p>
+            )}
             {errors.recipientName && (
               <p className="mt-1 text-sm text-red-600">{errors.recipientName}</p>
             )}
@@ -123,12 +226,15 @@ export default function NewRequestForm() {
             </label>
             <input
               id="trackingLast4"
-              className={`${inputClass} uppercase`}
+              className={`${inputClass} uppercase ${aiFilled.trackingLast4 ? AI_FILLED : ""}`}
               value={trackingLast4}
               onChange={(e) => setTrackingLast4(e.target.value.slice(0, 4))}
               placeholder="e.g. 8K2M"
               maxLength={4}
             />
+            {aiFilled.trackingLast4 && (
+              <p className="mt-1 text-xs text-teal-700">Filled by AI — please check.</p>
+            )}
             <p className="mt-1 text-xs text-gray-500">
               We only store the last 4 digits of your tracking number.
             </p>
@@ -149,7 +255,7 @@ export default function NewRequestForm() {
                     size === s
                       ? "border-teal-700 bg-teal-700 text-white"
                       : "border-gray-300 bg-white text-gray-700"
-                  }`}
+                  } ${aiFilled.size && size === s ? "ring-2 ring-teal-600/40" : ""}`}
                 >
                   {s.charAt(0) + s.slice(1).toLowerCase()}
                 </button>
@@ -162,7 +268,7 @@ export default function NewRequestForm() {
 
       <div className="rounded-2xl bg-white p-4 shadow-sm">
         <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-gray-500">
-          Drop-off and tip
+          3 · Drop-off and tip
         </h2>
         <div className="flex flex-col gap-3">
           <div>
@@ -249,9 +355,6 @@ export default function NewRequestForm() {
       </button>
 
       <p className="text-center text-xs text-gray-500">
-        AI screenshot prefill is coming in a later step.
-      </p>
-      <p className="text-center text-xs">
         <Link href="/" className="text-teal-700 underline">
           Back to home
         </Link>
