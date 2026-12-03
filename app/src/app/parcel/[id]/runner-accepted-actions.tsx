@@ -19,7 +19,9 @@ export function RunnerAcceptedActions({
   const [working, setWorking] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function transition(action: "release" | "not-found") {
+  async function transition(
+    action: "release" | "not-found" | "collected",
+  ) {
     setWorking(action);
     setError(null);
     try {
@@ -27,7 +29,9 @@ export function RunnerAcceptedActions({
       const update =
         action === "not-found"
           ? { status: "OPEN", runner_id: null, last_not_found_at: new Date().toISOString() }
-          : { status: "OPEN", runner_id: null };
+          : action === "collected"
+            ? { status: "COLLECTED", collected_at: new Date().toISOString() }
+            : { status: "OPEN", runner_id: null };
       const { error: updateError } = await supabase
         .from("parcels")
         .update(update)
@@ -35,7 +39,7 @@ export function RunnerAcceptedActions({
         .eq("status", "ACCEPTED");
       if (updateError) throw updateError;
       router.refresh();
-      router.push("/runner");
+      if (action !== "collected") router.push("/runner");
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Could not update. Please try again.",
@@ -48,6 +52,14 @@ export function RunnerAcceptedActions({
 
   return (
     <div className="flex flex-col gap-2">
+      <button
+        type="button"
+        onClick={() => transition("collected")}
+        disabled={working !== null}
+        className="min-h-[52px] w-full rounded-full bg-teal-700 text-base font-bold text-white disabled:opacity-60"
+      >
+        {working === "collected" ? "Marking…" : "Collected ✅"}
+      </button>
       <a
         href={`https://wa.me/60${ownerWhatsapp.replace(/^60/, "")}?text=${encodeURIComponent(waText)}`}
         target="_blank"

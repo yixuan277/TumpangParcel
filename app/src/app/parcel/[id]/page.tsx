@@ -7,6 +7,7 @@ import { formatTime } from "@/lib/format";
 import type { Parcel } from "@/lib/types";
 import { CancelRequestButton } from "./cancel-button";
 import { AcceptedSection } from "./accepted-section";
+import { RunnerCollectedActions } from "./runner-collected-actions";
 
 async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -117,18 +118,55 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
         />
       )}
 
-      {/* Later states arrive in the next build steps. */}
-      {p.status === "COLLECTED" && (
+      {/* Runner COLLECTED: upload photo and mark delivered. */}
+      {p.status === "COLLECTED" && isRunner && (
+        <RunnerCollectedActions parcelId={p.id} dropoffLocation={p.dropoff_location} />
+      )}
+
+      {/* Owner COLLECTED: waiting for delivery. */}
+      {p.status === "COLLECTED" && isOwner && (
         <p className="rounded-2xl bg-white p-4 text-gray-600 shadow-sm">
-          Collected — delivery steps coming in the next build.
+          Parcel collected at {formatTime(p.collected_at)}. Your runner is on the way
+          to {p.dropoff_location}. 🏃
         </p>
       )}
-      {p.status === "DELIVERED" && (
-        <p className="rounded-2xl bg-white p-4 text-gray-600 shadow-sm">
-          Delivered — tip steps coming in the next build.
+
+      {p.status === "DELIVERED" && isOwner && p.dropoff_photo_path && (
+        <OwnerDeliveredPhoto parcelId={p.id} path={p.dropoff_photo_path} />
+      )}
+      {p.status === "DELIVERED" && isRunner && (
+        <p className="rounded-2xl bg-green-50 p-4 text-green-800 shadow-sm">
+          Delivered! 🎉 Tip settlement comes in the next build.
         </p>
       )}
     </>
+  );
+}
+
+async function OwnerDeliveredPhoto({
+  parcelId,
+  path,
+}: {
+  parcelId: string;
+  path: string;
+}) {
+  const supabase = await createClient();
+  const { data } = await supabase.storage
+    .from("dropoff-photos")
+    .createSignedUrl(path, 600);
+  if (!data) {
+    return <p className="text-sm text-red-600">Could not load the drop-off photo.</p>;
+  }
+  return (
+    <div className="rounded-2xl bg-white p-4 shadow-sm">
+      <p className="mb-2 text-sm font-bold">Delivered to your drop-off point 🎉</p>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={data.signedUrl}
+        alt={`Drop-off photo for parcel ${parcelId}`}
+        className="max-h-72 w-full rounded-xl object-cover"
+      />
+    </div>
   );
 }
 
