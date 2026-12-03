@@ -29,6 +29,7 @@ export default function NewRequestForm() {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [screenshot, setScreenshot] = useState<Blob | null>(null);
+  const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
   const [parsing, setParsing] = useState(false);
   const [parseNote, setParseNote] = useState<string | null>(null);
   const [aiFilled, setAiFilled] = useState<Record<string, boolean>>({});
@@ -52,6 +53,10 @@ export default function NewRequestForm() {
     try {
       const blob = await compressImage(file, 1280);
       setScreenshot(blob);
+      setThumbnailUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return URL.createObjectURL(blob);
+      });
       const fd = new FormData();
       fd.append("image", new File([blob], "screenshot.jpg", { type: "image/jpeg" }));
       const res = await fetch("/api/parse-screenshot", { method: "POST", body: fd });
@@ -170,10 +175,10 @@ export default function NewRequestForm() {
         >
           {parsing ? "Reading screenshot…" : screenshot ? "Choose another image" : "Upload screenshot"}
         </label>
-        {screenshot && (
+        {screenshot && thumbnailUrl && (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={URL.createObjectURL(screenshot)}
+            src={thumbnailUrl}
             alt="Uploaded screenshot"
             className="mt-3 max-h-48 w-full rounded-xl object-contain"
           />

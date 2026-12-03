@@ -33,7 +33,10 @@ export function RunnerCollectedActions({ parcelId, dropoffLocation }: Props) {
         .upload(path, blob, { contentType: "image/jpeg", upsert: true });
       if (uploadError) throw uploadError;
       setPhotoPath(path);
-      setPreviewUrl(URL.createObjectURL(blob));
+      setPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return URL.createObjectURL(blob);
+      });
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Upload failed. Please try again.",

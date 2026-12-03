@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
@@ -11,6 +11,7 @@ type Props = {
   initialOpen: Parcel[];
   initialActive: Parcel[];
   myUserId: string;
+  openCount: number;
 };
 
 const cardBase =
@@ -20,6 +21,7 @@ export default function RunnerBoard({
   initialOpen,
   initialActive,
   myUserId,
+  openCount,
 }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState<Parcel[]>(initialOpen);
@@ -118,6 +120,10 @@ export default function RunnerBoard({
           so people can tip you.
         </p>
       )}
+
+      <p className="text-sm font-semibold text-gray-700">
+        {openCount} open request{openCount === 1 ? "" : "s"} in your kolej
+      </p>
 
       {active.length > 0 && (
         <section>
