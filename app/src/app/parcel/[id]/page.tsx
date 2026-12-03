@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { StatusStepper } from "@/components/status-stepper";
 import { formatTime } from "@/lib/format";
 import type { Parcel } from "@/lib/types";
+import { DEMO_KOLEJ } from "@/lib/types";
 import { CancelRequestButton } from "./cancel-button";
 import { AcceptedSection } from "./accepted-section";
 import { RunnerCollectedActions } from "./runner-collected-actions";
@@ -44,6 +45,11 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <>
+      {p.kolej === DEMO_KOLEJ && (
+        <p className="inline-flex items-center self-start rounded-full bg-gray-200 px-3 py-1 text-xs font-bold uppercase text-gray-600">
+          Demo
+        </p>
+      )}
       <div className="rounded-2xl bg-white p-4 shadow-sm">
         <StatusStepper status={p.status} />
       </div>

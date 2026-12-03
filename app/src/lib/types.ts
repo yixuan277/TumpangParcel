@@ -1,4 +1,10 @@
-export const KOLEJ_OPTIONS = ["Kolej 10", "Other"] as const;
+export const KOLEJ_OPTIONS = [
+  "Kolej 10",
+  "Demo Kolej (for judges)",
+  "Other",
+] as const;
+
+export const DEMO_KOLEJ = "Demo Kolej (for judges)";
 
 export type Profile = {
   id: string;

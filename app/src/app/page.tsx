@@ -3,10 +3,11 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile, Parcel } from "@/lib/types";
+import { DEMO_KOLEJ } from "@/lib/types";
 import { StatusBadge } from "@/components/status-badge";
 import { formatTime } from "@/lib/format";
 
-async function getMe(): Promise<{ user: string; profile: Profile | null } | null> {
+async function getMe(): Promise<{ user: string; profile: Profile } | null> {
   const supabase = await createClient();
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) return null;
@@ -17,6 +18,35 @@ async function getMe(): Promise<{ user: string; profile: Profile | null } | null
     .maybeSingle();
   if (!profile) redirect("/onboarding");
   return { user: userData.user.id, profile: profile as Profile };
+}
+
+async function Stats() {
+  const me = await getMe();
+  if (!me) redirect("/onboarding");
+  if (me.profile.kolej === DEMO_KOLEJ) return null;
+
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("home_stats");
+  const stats = data?.[0] ?? { delivered: 0, waiting: 0, runners: 0 };
+  const total = Number(stats.delivered) + Number(stats.waiting) + Number(stats.runners);
+
+  if (total === 0) {
+    return <p className="text-sm font-semibold text-teal-700">Be the first!</p>;
+  }
+
+  return (
+    <div className="flex flex-wrap gap-2 text-sm">
+      <span className="rounded-full bg-teal-50 px-3 py-1.5 font-semibold text-teal-800">
+        📦 {stats.delivered} delivered
+      </span>
+      <span className="rounded-full bg-amber-50 px-3 py-1.5 font-semibold text-amber-800">
+        ⏳ {stats.waiting} waiting
+      </span>
+      <span className="rounded-full bg-gray-100 px-3 py-1.5 font-semibold text-gray-700">
+        🏃 {stats.runners} runners
+      </span>
+    </div>
+  );
 }
 
 async function MyParcels() {
@@ -52,10 +82,14 @@ async function MyParcels() {
             <span className="min-w-0">
               <span className="block truncate font-semibold">
                 {p.recipient_name} · ...{p.tracking_last4}
+                {p.kolej === DEMO_KOLEJ && (
+                  <span className="ml-2 rounded-full bg-gray-200 px-2 py-0.5 text-[10px] font-bold uppercase text-gray-600">
+                    Demo
+                  </span>
+                )}
               </span>
               <span className="block text-xs text-gray-500">
                 {p.courier} · {formatTime(p.created_at)}
-                {p.is_demo ? " · DEMO" : ""}
               </span>
             </span>
             <StatusBadge status={p.status} />
@@ -73,6 +107,10 @@ export default function Home() {
       <p className="text-lg text-gray-600">
         Lazy to collect your parcel? Tumpang a blockmate.
       </p>
+
+      <Suspense fallback={null}>
+        <Stats />
+      </Suspense>
 
       <div className="grid grid-cols-2 gap-3">
         <Link

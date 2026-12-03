@@ -12,6 +12,18 @@ TumpangParcel is a clean request board: post a pickup request with a small tip, 
 - ILMU API (server-side only) for courier screenshot parsing
 - Deployed on Vercel
 
+## How to test in 60 seconds
+
+1. Sign up and choose **Demo Kolej (for judges)** as your kolej.
+2. Open a second private/incognito window and sign up as another person (same demo kolej).
+3. In window 1, post a pickup request (📷 optional: upload a courier screenshot to see AI prefill).
+4. In window 2, open **Help collect parcels**, accept the request, then tap **Collected** at the "Bilik Parcel", upload a drop-off photo and **Mark delivered**.
+5. In window 1, scan the runner's DuitNow QR shown on the parcel page (or skip paying); in window 2 tap **Tip received**.
+
+Everything above happens inside the demo kolej, so it never affects the real stats on the home page. Demo parcels are tagged "Demo".
+
+<!-- Demo video: add the link here once recorded. -->
+
 ## Setup
 
 1. Install dependencies: `npm install`

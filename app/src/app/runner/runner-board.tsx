@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
 import { getMyProfile } from "@/lib/profile-client";
-import type { Parcel, Profile } from "@/lib/types";
+import { DEMO_KOLEJ, type Parcel, type Profile } from "@/lib/types";
 
 type Props = {
   initialOpen: Parcel[];
@@ -172,7 +172,14 @@ export default function RunnerBoard({
             <li key={p.id} className={cardBase}>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="truncate text-lg font-bold">{p.recipient_name}</p>
+                  <p className="truncate text-lg font-bold">
+                    {p.recipient_name}
+                    {p.kolej === DEMO_KOLEJ && (
+                      <span className="ml-2 rounded-full bg-gray-200 px-2 py-0.5 align-middle text-[10px] font-bold uppercase text-gray-600">
+                        Demo
+                      </span>
+                    )}
+                  </p>
                   <p className="text-sm text-gray-600">
                     {p.courier} · ...{p.tracking_last4} ·{" "}
                     {p.size.charAt(0) + p.size.slice(1).toLowerCase()}
