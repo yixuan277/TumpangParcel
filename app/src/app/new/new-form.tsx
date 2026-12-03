@@ -327,9 +327,19 @@ export default function NewRequestForm() {
                 </button>
               ))}
             </div>
-            {tipRm > 0 && (
+            {tipRm === 0 && (
               <p className="mt-1 text-xs text-gray-500">
                 A tip gets your parcel picked up faster.
+              </p>
+            )}
+            {tipRm > 0 && tipRm < 2 && (
+              <p className="mt-1 text-xs text-amber-700">
+                Most runners take RM2 and above first.
+              </p>
+            )}
+            {tipRm >= 2 && (
+              <p className="mt-1 text-xs text-teal-700">
+                Nice — your parcel will get picked up fast. 🏃
               </p>
             )}
           </div>
@@ -351,6 +361,29 @@ export default function NewRequestForm() {
         {errors.authorized && (
           <p className="mt-1 text-sm text-red-600">{errors.authorized}</p>
         )}
+      </div>
+
+      <div className="rounded-2xl border border-teal-700/30 bg-white p-4 shadow-sm">
+        <p className="mb-2 text-xs font-bold uppercase tracking-wide text-gray-500">
+          How runners will see it
+        </p>
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="truncate text-lg font-bold">
+              {recipientName.trim() || "Parcel label name"}
+            </p>
+            <p className="text-sm text-gray-600">
+              {courier} · ...{trackingLast4 || "????"}
+            </p>
+            <p className="text-sm text-gray-600">
+              {size ? size.charAt(0) + size.slice(1).toLowerCase() + " · " : ""}
+              Drop-off: {dropoffLocation.trim() || "your block"}
+            </p>
+          </div>
+          <span className="shrink-0 rounded-full bg-amber-100 px-3 py-1 text-sm font-bold text-amber-800">
+            {tipRm > 0 ? `RM${tipRm}` : "Free"}
+          </span>
+        </div>
       </div>
 
       {formError && (

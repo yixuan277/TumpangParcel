@@ -1,17 +1,45 @@
 @import "tailwindcss";
 
-@theme inline {
+@theme {
   --font-sans: var(--font-jakarta);
 
-  --color-background: #faf7f2;
-  --color-foreground: #1f2937;
-  --color-primary: #0f766e;
-  --color-amber-money: #f59e0b;
-  --color-success: #16a34a;
-  --color-danger: #dc2626;
+  /* Palette (spec section 10) */
+  --color-paper: #faf7f2;
+  --color-ink: #1f2937;
+  --color-teal-700: #0f766e;
+  --color-teal-600: #0d9488;
+  --color-teal-50: #f0fdfa;
+  --color-teal-800: #115e59;
+  --color-amber-500: #f59e0b;
+  --color-amber-400: #fbbf24;
+  --color-amber-100: #fef3c7;
+  --color-amber-50: #fffbeb;
+  --color-amber-800: #92400e;
+  --color-amber-700: #b45309;
+  --color-green-600: #16a34a;
+  --color-green-700: #15803d;
+  --color-green-50: #f0fdf4;
+  --color-green-800: #166534;
+  --color-red-600: #dc2626;
+  --color-red-700: #b91c1c;
+  --color-red-50: #fef2f2;
 }
 
 body {
-  background: var(--color-background);
-  color: var(--color-foreground);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: 16px;
+}
+
+/* Visible focus rings for keyboard/screen-reader users */
+:focus-visible {
+  outline: 2px solid var(--color-teal-700);
+  outline-offset: 2px;
+}
+
+input,
+select,
+textarea,
+button {
+  font-size: 16px; /* prevent iOS zoom */
 }

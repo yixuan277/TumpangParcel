@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   title: "TumpangParcel @ Kolej",
   description:
     "Lazy to collect your parcel? Tumpang a blockmate. Student-run parcel pickups at the kolej Bilik Parcel.",
+  manifest: "/manifest.json",
+  icons: { icon: "/icon-192.png", apple: "/icon-192.png" },
 };
 
 export const viewport: Viewport = {

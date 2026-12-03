@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
 import { compressImage } from "@/lib/image";
+import { StickyBar } from "./sticky-bar";
 
 type Props = {
   parcelId: string;
@@ -115,19 +116,25 @@ export function RunnerCollectedActions({ parcelId, dropoffLocation }: Props) {
         Message on WhatsApp
       </a>
 
-      <button
-        type="button"
-        onClick={markDelivered}
-        disabled={!photoPath || uploading || delivering}
-        className="min-h-[52px] w-full rounded-full bg-teal-700 text-base font-bold text-white disabled:opacity-50"
-      >
-        {delivering ? "Marking…" : "Mark delivered"}
-      </button>
-      {!photoPath && (
-        <p className="text-center text-xs text-gray-500">
-          Upload a photo to continue.
-        </p>
-      )}
+      <StickyBar
+        primary={
+          <>
+            <button
+              type="button"
+              onClick={markDelivered}
+              disabled={!photoPath || uploading || delivering}
+              className="min-h-[52px] w-full rounded-full bg-teal-700 text-base font-bold text-white disabled:opacity-50"
+            >
+              {delivering ? "Marking…" : "Mark delivered"}
+            </button>
+            {!photoPath && (
+              <p className="mt-1 text-center text-xs text-gray-500">
+                Upload a photo to continue.
+              </p>
+            )}
+          </>
+        }
+      />
       {error && <p className="text-sm text-red-600">{error}</p>}
     </div>
   );

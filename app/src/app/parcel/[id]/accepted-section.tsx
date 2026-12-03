@@ -6,6 +6,7 @@ import { formatTime } from "@/lib/format";
 import type { Parcel } from "@/lib/types";
 import { OwnerAcceptedActions } from "./owner-accepted-actions";
 import { RunnerAcceptedActions } from "./runner-accepted-actions";
+import { WakilAmbilFullscreen } from "./wakil-ambil-fullscreen";
 import { AutoRefresh } from "./auto-refresh";
 
 type Counterpart = { name: string; whatsapp: string; duitnow_qr_path: string | null };
@@ -67,6 +68,13 @@ export function AcceptedSection({
               Peer authorization note, not an official kolej document. Staff may ask
               for more proof.
             </p>
+            <div className="mt-3">
+              <WakilAmbilFullscreen
+                parcel={parcel}
+                ownerName={counterpart.name}
+                runnerName={myName}
+              />
+            </div>
           </div>
           <RunnerAcceptedActions
             parcelId={parcel.id}

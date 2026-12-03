@@ -8,17 +8,6 @@ const RATE_LIMIT = 20;
 const WINDOW_MS = 60 * 60 * 1000;
 const hits = new Map<string, number[]>();
 
-const COURIER_LIST = [
-  "Shopee Express",
-  "SPX",
-  "J&T",
-  "Lazada/LEX",
-  "PosLaju",
-  "Ninja Van",
-  "DHL",
-  "Other",
-] as const;
-
 type ParseResult = {
   courier: string | null;
   tracking_last4: string | null;

@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Profile, Parcel } from "@/lib/types";
 import { DEMO_KOLEJ } from "@/lib/types";
 import { StatusBadge } from "@/components/status-badge";
+import { Logo } from "@/components/logo";
 import { formatTime } from "@/lib/format";
 
 async function getMe(): Promise<{ user: string; profile: Profile } | null> {
@@ -103,7 +104,10 @@ async function MyParcels() {
 export default function Home() {
   return (
     <main className="flex flex-1 flex-col gap-4 py-6">
-      <h1 className="text-3xl font-bold tracking-tight">TumpangParcel</h1>
+      <div className="flex items-center gap-3">
+        <Logo />
+        <h1 className="text-2xl font-bold tracking-tight">TumpangParcel</h1>
+      </div>
       <p className="text-lg text-gray-600">
         Lazy to collect your parcel? Tumpang a blockmate.
       </p>
@@ -115,15 +119,21 @@ export default function Home() {
       <div className="grid grid-cols-2 gap-3">
         <Link
           href="/new"
-          className="flex min-h-[96px] flex-col justify-center rounded-2xl bg-teal-700 p-4 text-white shadow-sm"
+          className="flex min-h-[120px] flex-col justify-center gap-1 rounded-2xl bg-teal-700 p-4 text-white shadow-sm"
         >
           <span className="text-base font-bold">📦 Request a pickup</span>
+          <span className="text-xs text-teal-50">
+            Post it, a blockmate collects it
+          </span>
         </Link>
         <Link
           href="/runner"
-          className="flex min-h-[96px] flex-col justify-center rounded-2xl bg-white p-4 shadow-sm"
+          className="flex min-h-[120px] flex-col justify-center gap-1 rounded-2xl bg-white p-4 shadow-sm"
         >
           <span className="text-base font-bold">🏃 Help collect parcels</span>
+          <span className="text-xs text-gray-500">
+            Earn tips, save someone a trip
+          </span>
         </Link>
       </div>
 

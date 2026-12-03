@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
 import { ensureSession } from "@/lib/auth";
 import { normalizeWhatsApp } from "@/lib/whatsapp";
-import { KOLEJ_OPTIONS, type Profile } from "@/lib/types";
+import { KOLEJ_OPTIONS } from "@/lib/types";
 
 export default function OnboardingForm() {
   const router = useRouter();

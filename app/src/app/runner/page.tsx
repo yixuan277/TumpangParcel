@@ -50,9 +50,24 @@ export default function RunnerPage() {
         ← Back
       </Link>
       <h1 className="text-2xl font-bold">Help collect parcels 🏃</h1>
-      <Suspense fallback={<p className="text-sm text-gray-500">Loading…</p>}>
+      <Suspense fallback={<BoardSkeleton />}>
         <Board />
       </Suspense>
     </main>
+  );
+}
+
+function BoardSkeleton() {
+  return (
+    <div className="flex flex-col gap-3" aria-hidden>
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="animate-pulse rounded-2xl bg-white p-4 shadow-sm">
+          <div className="h-6 w-1/3 rounded-full bg-gray-200" />
+          <div className="mt-2 h-4 w-2/3 rounded-full bg-gray-100" />
+          <div className="mt-2 h-4 w-1/2 rounded-full bg-gray-100" />
+          <div className="mt-4 h-11 w-full rounded-full bg-gray-200" />
+        </div>
+      ))}
+    </div>
   );
 }

@@ -1,11 +1,34 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { Package as PackageIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
 import { getMyProfile } from "@/lib/profile-client";
 import { DEMO_KOLEJ, type Parcel, type Profile } from "@/lib/types";
+
+function waitingMinutes(createdIso: string | null): string {
+  if (!createdIso) return "waiting";
+  const mins = Math.max(0, Math.round((Date.now() - new Date(createdIso).getTime()) / 60000));
+  if (mins < 1) return "waiting <1 min";
+  if (mins >= 60) return `waiting ${Math.floor(mins / 60)}h ${mins % 60}m`;
+  return `waiting ${mins} min`;
+}
+
+function SizeIcon({ size }: { size: Parcel["size"] }) {
+  const label = { SMALL: "Small", MEDIUM: "Medium", LARGE: "Large" }[size];
+  return (
+    <span className="inline-flex items-center gap-1" title={label}>
+      <PackageIcon
+        size={size === "SMALL" ? 13 : size === "MEDIUM" ? 16 : 19}
+        className="text-gray-500"
+        aria-hidden
+      />
+      <span className="sr-only">{label} parcel</span>
+    </span>
+  );
+}
 
 type Props = {
   initialOpen: Parcel[];
@@ -71,12 +94,14 @@ export default function RunnerBoard({
     };
   }, [refresh]);
 
-  const filtered = open.filter((p) => {
-    if (sizeFilter && p.size !== sizeFilter) return false;
-    if (search && !p.recipient_name.toLowerCase().includes(search.toLowerCase()))
-      return false;
-    return true;
-  });
+  const filtered = open
+    .filter((p) => {
+      if (sizeFilter && p.size !== sizeFilter) return false;
+      if (search && !p.recipient_name.toLowerCase().includes(search.toLowerCase()))
+        return false;
+      return true;
+    })
+    .sort((a, b) => b.tip_rm - a.tip_rm); // highest tip first; DB returns oldest first within equal tips
 
   async function accept(p: Parcel) {
     setConfirming(null);
@@ -93,6 +118,7 @@ export default function RunnerBoard({
         await refresh();
         return;
       }
+      sessionStorage.setItem("toast", "Accepted! Head to Bilik Parcel 📦");
       router.push(`/parcel/${p.id}`);
     } catch (err) {
       setError(
@@ -169,9 +195,12 @@ export default function RunnerBoard({
       )}
 
       {filtered.length === 0 ? (
-        <p className={cardBase + " text-sm text-gray-500"}>
-          No parcels waiting right now. Check back later! 📦
-        </p>
+        <div className={cardBase + " flex flex-col items-center gap-2 py-8 text-center"}>
+          <PackageIcon size={40} className="text-gray-300" aria-hidden />
+          <p className="text-sm text-gray-500">
+            No parcels waiting. Check back after lunch!
+          </p>
+        </div>
       ) : (
         <ul className="flex flex-col gap-3">
           {filtered.map((p) => (
@@ -187,8 +216,11 @@ export default function RunnerBoard({
                     )}
                   </p>
                   <p className="text-sm text-gray-600">
-                    {p.courier} · ...{p.tracking_last4} ·{" "}
-                    {p.size.charAt(0) + p.size.slice(1).toLowerCase()}
+                    {p.courier} · ...{p.tracking_last4}
+                  </p>
+                  <p className="flex items-center gap-1 text-sm text-gray-600">
+                    <SizeIcon size={p.size} />
+                    <span>waiting {waitingMinutes(p.created_at)}</span>
                   </p>
                   <p className="text-sm text-gray-600">Drop-off: {p.dropoff_location}</p>
                   {p.last_not_found_at && (

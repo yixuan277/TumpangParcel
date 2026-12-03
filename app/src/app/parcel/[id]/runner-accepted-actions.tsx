@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
+import { StickyBar } from "./sticky-bar";
 
 type Props = {
   parcelId: string;
@@ -50,16 +51,8 @@ export function RunnerAcceptedActions({
 
   const waText = `Hi ${ownerName}, I'm collecting your parcel from Bilik Parcel.`;
 
-  return (
-    <div className="flex flex-col gap-2">
-      <button
-        type="button"
-        onClick={() => transition("collected")}
-        disabled={working !== null}
-        className="min-h-[52px] w-full rounded-full bg-teal-700 text-base font-bold text-white disabled:opacity-60"
-      >
-        {working === "collected" ? "Marking…" : "Collected ✅"}
-      </button>
+  const secondary = (
+    <>
       <a
         href={`https://wa.me/60${ownerWhatsapp.replace(/^60/, "")}?text=${encodeURIComponent(waText)}`}
         target="_blank"
@@ -84,7 +77,25 @@ export function RunnerAcceptedActions({
       >
         {working === "release" ? "Releasing…" : "Release"}
       </button>
+    </>
+  );
+
+  return (
+    <>
       {error && <p className="text-sm text-red-600">{error}</p>}
-    </div>
+      <StickyBar
+        secondary={secondary}
+        primary={
+          <button
+            type="button"
+            onClick={() => transition("collected")}
+            disabled={working !== null}
+            className="min-h-[52px] w-full rounded-full bg-teal-700 text-base font-bold text-white disabled:opacity-60"
+          >
+            {working === "collected" ? "Marking…" : "Collected ✅"}
+          </button>
+        }
+      />
+    </>
   );
 }

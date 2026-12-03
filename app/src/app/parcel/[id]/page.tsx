@@ -11,6 +11,8 @@ import { AcceptedSection } from "./accepted-section";
 import { RunnerCollectedActions } from "./runner-collected-actions";
 import { TipReceivedButton } from "./tip-received-button";
 import { AutoRefresh } from "./auto-refresh";
+import { NextStepBanner } from "./next-step-banner";
+import { ParcelToast } from "./parcel-toast";
 
 async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -96,6 +98,8 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
           A runner checked at {formatTime(p.last_not_found_at)}: not on the shelf yet.
         </p>
       )}
+
+      <NextStepBanner parcel={p} isOwner={isOwner} />
 
       {isOwner && p.status === "OPEN" && (
         <>
@@ -274,7 +278,7 @@ export default function ParcelPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <main className="flex flex-1 flex-col gap-4 py-6">
+    <main className="flex flex-1 flex-col gap-4 py-6 pb-28">
       <Link href="/" className="text-sm text-teal-700 underline">
         ← Back
       </Link>
@@ -282,6 +286,7 @@ export default function ParcelPage({
       <Suspense fallback={<p className="text-sm text-gray-500">Loading…</p>}>
         <ParcelContent params={params} />
       </Suspense>
+      <ParcelToast />
     </main>
   );
 }
