@@ -1,0 +1,78 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/browser";
+
+type Props = {
+  parcelId: string;
+  ownerName: string;
+  ownerWhatsapp: string;
+};
+
+export function RunnerAcceptedActions({
+  parcelId,
+  ownerName,
+  ownerWhatsapp,
+}: Props) {
+  const router = useRouter();
+  const [working, setWorking] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function transition(action: "release" | "not-found") {
+    setWorking(action);
+    setError(null);
+    try {
+      const supabase = createClient();
+      const update =
+        action === "not-found"
+          ? { status: "OPEN", runner_id: null, last_not_found_at: new Date().toISOString() }
+          : { status: "OPEN", runner_id: null };
+      const { error: updateError } = await supabase
+        .from("parcels")
+        .update(update)
+        .eq("id", parcelId)
+        .eq("status", "ACCEPTED");
+      if (updateError) throw updateError;
+      router.refresh();
+      router.push("/runner");
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not update. Please try again.",
+      );
+      setWorking(null);
+    }
+  }
+
+  const waText = `Hi ${ownerName}, I'm collecting your parcel from Bilik Parcel.`;
+
+  return (
+    <div className="flex flex-col gap-2">
+      <a
+        href={`https://wa.me/60${ownerWhatsapp.replace(/^60/, "")}?text=${encodeURIComponent(waText)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex min-h-[44px] items-center justify-center rounded-full border border-green-600 bg-white text-sm font-bold text-green-700"
+      >
+        Message {ownerName} on WhatsApp
+      </a>
+      <button
+        type="button"
+        onClick={() => transition("not-found")}
+        disabled={working !== null}
+        className="min-h-[44px] w-full rounded-full border border-amber-500 bg-white text-sm font-bold text-amber-700 disabled:opacity-60"
+      >
+        {working === "not-found" ? "Reporting…" : "Not on shelf yet"}
+      </button>
+      <button
+        type="button"
+        onClick={() => transition("release")}
+        disabled={working !== null}
+        className="min-h-[44px] w-full rounded-full border border-gray-300 bg-white text-sm font-bold text-gray-700 disabled:opacity-60"
+      >
+        {working === "release" ? "Releasing…" : "Release"}
+      </button>
+      {error && <p className="text-sm text-red-600">{error}</p>}
+    </div>
+  );
+}

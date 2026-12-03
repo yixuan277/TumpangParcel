@@ -6,6 +6,7 @@ import { StatusStepper } from "@/components/status-stepper";
 import { formatTime } from "@/lib/format";
 import type { Parcel } from "@/lib/types";
 import { CancelRequestButton } from "./cancel-button";
+import { AcceptedSection } from "./accepted-section";
 
 async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -31,6 +32,12 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
       </p>
     );
   }
+
+  const { data: myProfile } = await supabase
+    .from("profiles")
+    .select("name")
+    .eq("id", userData.user.id)
+    .maybeSingle();
 
   return (
     <>
@@ -62,6 +69,12 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
               {p.tip_rm > 0 ? `RM${p.tip_rm}` : "Free (belanja air)"}
             </dd>
           </div>
+          {p.accepted_at && (
+            <div className="flex justify-between gap-4">
+              <dt className="text-gray-500">Accepted</dt>
+              <dd className="font-semibold">{formatTime(p.accepted_at)}</dd>
+            </div>
+          )}
           <div className="flex justify-between gap-4">
             <dt className="text-gray-500">Requested</dt>
             <dd className="font-semibold">{formatTime(p.created_at)}</dd>
@@ -69,8 +82,20 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
         </dl>
       </div>
 
+      {p.last_not_found_at && isOwner && p.status !== "OPEN" && (
+        <p className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-800">
+          A runner checked at {formatTime(p.last_not_found_at)}: not on the shelf yet.
+        </p>
+      )}
+
       {isOwner && p.status === "OPEN" && (
         <>
+          {p.last_not_found_at && (
+            <p className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-800">
+              A runner checked at {formatTime(p.last_not_found_at)}, your parcel
+              wasn&apos;t on the shelf yet. Still open for others.
+            </p>
+          )}
           <p className="rounded-2xl bg-white p-4 text-gray-600 shadow-sm">
             Waiting for a blockmate. 🏃
           </p>
@@ -84,10 +109,23 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
         </p>
       )}
 
-      {/* Runner / later states arrive in the next build steps. */}
-      {!isOwner && (
+      {p.status === "ACCEPTED" && (
+        <AcceptedSection
+          parcel={p}
+          isOwner={isOwner}
+          myName={myProfile?.name ?? ""}
+        />
+      )}
+
+      {/* Later states arrive in the next build steps. */}
+      {p.status === "COLLECTED" && (
         <p className="rounded-2xl bg-white p-4 text-gray-600 shadow-sm">
-          Runner view coming in the next step.
+          Collected — delivery steps coming in the next build.
+        </p>
+      )}
+      {p.status === "DELIVERED" && (
+        <p className="rounded-2xl bg-white p-4 text-gray-600 shadow-sm">
+          Delivered — tip steps coming in the next build.
         </p>
       )}
     </>
