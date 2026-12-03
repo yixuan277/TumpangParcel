@@ -316,3 +316,8 @@ create policy "duitnow-qr: parcel owner read runner qr" on storage.objects
         and p.status in ('ACCEPTED', 'COLLECTED', 'DELIVERED')
     )
   );
+
+-- ---------- Grants ----------
+grant usage on schema public to authenticated;
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update on public.parcels to authenticated;
