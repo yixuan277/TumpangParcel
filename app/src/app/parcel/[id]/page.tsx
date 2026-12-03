@@ -9,6 +9,7 @@ import { CancelRequestButton } from "./cancel-button";
 import { AcceptedSection } from "./accepted-section";
 import { RunnerCollectedActions } from "./runner-collected-actions";
 import { TipReceivedButton } from "./tip-received-button";
+import { AutoRefresh } from "./auto-refresh";
 
 async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -130,6 +131,11 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
           Parcel collected at {formatTime(p.collected_at)}. Your runner is on the way
           to {p.dropoff_location}. 🏃
         </p>
+      )}
+
+      {/* Keep polling until the tip is settled. */}
+      {p.status === "DELIVERED" && p.tip_rm > 0 && !p.tip_paid && (
+        <AutoRefresh active={true} />
       )}
 
       {p.status === "DELIVERED" && isOwner && (
