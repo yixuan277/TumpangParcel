@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
 import { getMyProfile } from "@/lib/profile-client";
+import { compressImage } from "@/lib/image";
 import {
   COURIER_OPTIONS,
   SIZE_OPTIONS,
@@ -27,7 +28,7 @@ const AI_FILLED = "border-teal-600 bg-teal-50";
 export default function NewRequestForm() {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
-  const [screenshot, setScreenshot] = useState<File | null>(null);
+  const [screenshot, setScreenshot] = useState<Blob | null>(null);
   const [parsing, setParsing] = useState(false);
   const [parseNote, setParseNote] = useState<string | null>(null);
   const [aiFilled, setAiFilled] = useState<Record<string, boolean>>({});
@@ -45,17 +46,24 @@ export default function NewRequestForm() {
   async function handleScreenshot(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    setScreenshot(file);
     setParsing(true);
     setParseNote(null);
     setAiFilled({});
     try {
+      const blob = await compressImage(file, 1280);
+      setScreenshot(blob);
       const fd = new FormData();
-      fd.append("image", file);
+      fd.append("image", new File([blob], "screenshot.jpg", { type: "image/jpeg" }));
       const res = await fetch("/api/parse-screenshot", { method: "POST", body: fd });
-      const json = (await res.json()) as { ok: boolean; data?: ParseData; error?: string };
-      if (!json.ok || !json.data) {
-        setParseNote(json.error ?? "Couldn't read it, please fill in manually.");
+      const raw = await res.text();
+      let json: { ok: boolean; data?: ParseData; error?: string } | null = null;
+      try {
+        json = JSON.parse(raw);
+      } catch {
+        // Non-JSON response (e.g. Vercel 413 HTML page) — fall through to the fallback.
+      }
+      if (!json || !json.ok || !json.data) {
+        setParseNote(json?.error ?? "Couldn't read it, please fill in manually.");
         return;
       }
       const d = json.data;
