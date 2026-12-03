@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-jakarta);
+
+  --color-background: #faf7f2;
+  --color-foreground: #1f2937;
+  --color-primary: #0f766e;
+  --color-amber-money: #f59e0b;
+  --color-success: #16a34a;
+  --color-danger: #dc2626;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+}
