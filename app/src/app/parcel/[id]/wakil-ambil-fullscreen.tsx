@@ -80,12 +80,18 @@ export function WakilAmbilFullscreen({
 
           <div className="mt-8 text-center">
             <p className="text-4xl font-bold tabular-nums">
-              {now ? now.toLocaleTimeString("en-MY") : ""}
+              {now
+                ? now.toLocaleTimeString("en-MY", {
+                    timeZone: "Asia/Kuala_Lumpur",
+                  })
+                : ""}
             </p>
             <p className="mt-1 text-sm text-teal-50">
               Authorized at{" "}
               {parcel.accepted_at
-                ? new Date(parcel.accepted_at).toLocaleString("en-MY")
+                ? new Date(parcel.accepted_at).toLocaleString("en-MY", {
+                    timeZone: "Asia/Kuala_Lumpur",
+                  })
                 : "—"}
             </p>
             <p className="mt-4 text-xs text-teal-100">
