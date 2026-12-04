@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
@@ -10,7 +10,12 @@ import {
   COURIER_OPTIONS,
   SIZE_OPTIONS,
   TIP_OPTIONS,
+  TIP_MIN_CUSTOM,
+  TIP_MAX_CUSTOM,
+  KOLEJ_OPTIONS,
+  DEMO_KOLEJ,
   type Parcel,
+  type Profile,
 } from "@/lib/types";
 
 const inputClass =
@@ -37,12 +42,51 @@ export default function NewRequestForm() {
   const [courier, setCourier] = useState<string>(COURIER_OPTIONS[0]);
   const [trackingLast4, setTrackingLast4] = useState("");
   const [size, setSize] = useState<Parcel["size"] | "">("");
+  const [showWeight, setShowWeight] = useState(false);
+  const [weightKg, setWeightKg] = useState("");
+  const [dropoffKolej, setDropoffKolej] = useState<string>("");
   const [dropoffLocation, setDropoffLocation] = useState("");
   const [tipRm, setTipRm] = useState(0);
+  const [customTip, setCustomTip] = useState("");
   const [authorized, setAuthorized] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  // Default the drop-off kolej to the user's own (loaded once).
+  const [profileLoaded, setProfileLoaded] = useState<Profile | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    getMyProfile().then((p) => {
+      if (cancelled || !p) return;
+      setProfileLoaded(p);
+      setDropoffKolej(p.kolej);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const kolejChoices = profileLoaded
+    ? profileLoaded.kolej === DEMO_KOLEJ
+      ? [DEMO_KOLEJ]
+      : [profileLoaded.kolej, ...KOLEJ_OPTIONS.filter((k) => k !== DEMO_KOLEJ && k !== profileLoaded.kolej)]
+    : [];
+
+  function selectTip(value: number) {
+    setTipRm(value);
+    if (value !== -1) setCustomTip("");
+  }
+
+  const kgValue = weightKg.trim() === "" ? null : Number(weightKg);
+  const previewTip =
+    tipRm === -1
+      ? customTip.trim()
+        ? `RM${customTip.trim()}`
+        : "Other"
+      : tipRm > 0
+        ? `RM${tipRm}`
+        : "Free";
 
   async function handleScreenshot(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -111,12 +155,25 @@ export default function NewRequestForm() {
     if (trackingLast4.trim().length !== 4)
       nextErrors.trackingLast4 = "Enter exactly the last 4 characters.";
     if (!size) nextErrors.size = "Pick a parcel size.";
+    const kg = weightKg.trim() === "" ? null : Number(weightKg);
+    if (kg !== null && (!Number.isFinite(kg) || kg < 0.1 || kg > 50))
+      nextErrors.weightKg = "Enter a weight between 0.1 and 50 kg (one decimal).";
+    let finalTip = tipRm;
+    if (tipRm === -1) {
+      finalTip = Number(customTip.trim());
+      if (!Number.isInteger(finalTip) || finalTip < TIP_MIN_CUSTOM || finalTip > TIP_MAX_CUSTOM)
+        nextErrors.tip = `Enter a whole number from RM${TIP_MIN_CUSTOM} to RM${TIP_MAX_CUSTOM}.`;
+    }
+    if (!dropoffKolej) nextErrors.dropoffKolej = "Select a drop-off kolej.";
     if (!dropoffLocation.trim())
       nextErrors.dropoffLocation = "Where should the runner drop it off?";
     if (!authorized)
       nextErrors.authorized = "Please tick the authorization box to continue.";
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
+
+    const finalWeight = kg === null ? null : Math.round(kg * 10) / 10;
+    const finalTipRm = tipRm === -1 ? Number(customTip.trim()) : tipRm;
 
     setSubmitting(true);
     setFormError(null);
@@ -129,13 +186,14 @@ export default function NewRequestForm() {
         .from("parcels")
         .insert({
           owner_id: profile.id,
-          kolej: profile.kolej,
+          kolej: dropoffKolej,
           recipient_name: recipientName.trim(),
           courier,
           tracking_last4: trackingLast4.trim(),
           size,
+          weight_kg: finalWeight,
           dropoff_location: dropoffLocation.trim(),
-          tip_rm: tipRm,
+          tip_rm: finalTipRm,
           status: "OPEN",
         })
         .select("id")
@@ -271,10 +329,53 @@ export default function NewRequestForm() {
                   } ${aiFilled.size && size === s ? "ring-2 ring-teal-600/40" : ""}`}
                 >
                   {s.charAt(0) + s.slice(1).toLowerCase()}
+                  <span
+                    className={`mt-0.5 block text-[11px] font-normal ${
+                      size === s ? "text-teal-50" : "text-gray-500"
+                    }`}
+                  >
+                    {s === "SMALL" ? "under 1 kg" : s === "MEDIUM" ? "1–3 kg" : "over 3 kg"}
+                  </span>
                 </button>
               ))}
             </div>
             {errors.size && <p className="mt-1 text-sm text-red-600">{errors.size}</p>}
+
+            {!showWeight ? (
+              <button
+                type="button"
+                onClick={() => setShowWeight(true)}
+                className="mt-2 text-sm font-semibold text-teal-700 underline"
+              >
+                Know the weight? Add kg
+              </button>
+            ) : (
+              <div className="mt-2">
+                <label htmlFor="weightKg" className="mb-1 block text-sm font-semibold">
+                  Weight (kg)
+                </label>
+                <input
+                  id="weightKg"
+                  type="number"
+                  min="0.1"
+                  max="50"
+                  step="0.1"
+                  inputMode="decimal"
+                  className={inputClass}
+                  value={weightKg}
+                  onChange={(e) => setWeightKg(e.target.value)}
+                  placeholder="e.g. 2.5"
+                />
+                {errors.weightKg && (
+                  <p className="mt-1 text-sm text-red-600">{errors.weightKg}</p>
+                )}
+                {kgValue !== null && kgValue > 5 && (
+                  <p className="mt-1 text-xs text-amber-700">
+                    Heavy parcel, consider a bigger tip.
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -284,6 +385,33 @@ export default function NewRequestForm() {
           3 · Drop-off and tip
         </h2>
         <div className="flex flex-col gap-3">
+          <div>
+            <label htmlFor="dropoff-kolej" className="mb-1 block text-sm font-semibold">
+              Drop-off kolej
+            </label>
+            <select
+              id="dropoff-kolej"
+              className={inputClass}
+              value={dropoffKolej}
+              onChange={(e) => setDropoffKolej(e.target.value)}
+              disabled={profileLoaded?.kolej === DEMO_KOLEJ}
+            >
+              {dropoffKolej && (
+                <option value={dropoffKolej}>{dropoffKolej}</option>
+              )}
+              {kolejChoices
+                .filter((k) => k !== dropoffKolej)
+                .map((k) => (
+                  <option key={k} value={k}>
+                    {k}
+                  </option>
+                ))}
+            </select>
+            {errors.dropoffKolej && (
+              <p className="mt-1 text-sm text-red-600">{errors.dropoffKolej}</p>
+            )}
+          </div>
+
           <div>
             <label htmlFor="dropoff" className="mb-1 block text-sm font-semibold">
               Drop-off location
@@ -311,13 +439,13 @@ export default function NewRequestForm() {
             <span className="mb-1 block text-sm font-semibold">
               Tip — belanja your runner
             </span>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-5 gap-1.5">
               {TIP_OPTIONS.map((t) => (
                 <button
                   key={t.value}
                   type="button"
-                  onClick={() => setTipRm(t.value)}
-                  className={`min-h-[44px] rounded-full border px-2 py-2 text-sm font-bold ${
+                  onClick={() => selectTip(t.value)}
+                  className={`min-h-[44px] rounded-full border px-1 py-2 text-sm font-bold ${
                     tipRm === t.value
                       ? "border-amber-500 bg-amber-400 text-gray-900"
                       : "border-gray-300 bg-white text-gray-700"
@@ -327,6 +455,26 @@ export default function NewRequestForm() {
                 </button>
               ))}
             </div>
+            {tipRm === -1 && (
+              <div className="mt-2">
+                <label htmlFor="custom-tip" className="mb-1 block text-sm font-semibold">
+                  Your tip (RM{TIP_MIN_CUSTOM}–{TIP_MAX_CUSTOM}, whole numbers)
+                </label>
+                <input
+                  id="custom-tip"
+                  type="number"
+                  min={TIP_MIN_CUSTOM}
+                  max={TIP_MAX_CUSTOM}
+                  step="1"
+                  inputMode="numeric"
+                  className={inputClass}
+                  value={customTip}
+                  onChange={(e) => setCustomTip(e.target.value)}
+                  placeholder={`e.g. ${TIP_MIN_CUSTOM}`}
+                />
+                {errors.tip && <p className="mt-1 text-sm text-red-600">{errors.tip}</p>}
+              </div>
+            )}
             {tipRm === 0 && (
               <p className="mt-1 text-xs text-gray-500">
                 A tip gets your parcel picked up faster.
@@ -376,15 +524,14 @@ export default function NewRequestForm() {
               {courier} · ...{trackingLast4 || "????"}
             </p>
             <p className="text-sm text-gray-600">
-              {size ? size.charAt(0) + size.slice(1).toLowerCase() + " · " : ""}
+              {size ? size.charAt(0) + size.slice(1).toLowerCase() : "Size"}
+              {kgValue !== null && Number.isFinite(kgValue) ? ` · ${kgValue} kg` : ""} ·
               Drop-off: {dropoffLocation.trim() || "your block"}
             </p>
           </div>
           <span className="shrink-0 rounded-full bg-amber-100 px-3 py-1 text-sm font-bold text-amber-800">
-            {tipRm > 0 ? `RM${tipRm}` : "Free"}
+            {previewTip}
           </span>
-        </div>
-      </div>
 
       {formError && (
         <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
