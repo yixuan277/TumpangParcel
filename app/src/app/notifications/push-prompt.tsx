@@ -13,7 +13,7 @@ export default function PushPrompt() {
   if (state === "on" || state === "loading" || state === "unsupported") return null;
 
   return (
-    <div className="rounded-2xl bg-teal-50 p-4 shadow-sm">
+    <div className="rounded-3xl bg-teal-tint p-4 shadow-sm">
       <p className="text-sm font-semibold text-teal-800">
         Get notified when your parcels move 📳
       </p>

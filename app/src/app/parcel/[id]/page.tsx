@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { StatusStepper } from "@/components/status-stepper";
-import { formatTime } from "@/lib/format";
+import { formatTime, formatTip } from "@/lib/format";
 import type { Parcel } from "@/lib/types";
 import { DEMO_KOLEJ } from "@/lib/types";
 import { CancelRequestButton } from "./cancel-button";
@@ -53,11 +53,11 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
           Demo
         </p>
       )}
-      <div className="rounded-2xl bg-white p-4 shadow-sm">
+      <div className="card-v3 p-4">
         <StatusStepper status={p.status} />
       </div>
 
-      <div className="rounded-2xl bg-white p-4 shadow-sm">
+      <div className="card-v3 p-4">
         <dl className="flex flex-col gap-2 text-sm">
           <div className="flex justify-between gap-4">
             <dt className="text-gray-500">Recipient</dt>
@@ -85,7 +85,7 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
           <div className="flex justify-between gap-4">
             <dt className="text-gray-500">Tip</dt>
             <dd className="font-semibold">
-              {p.tip_rm > 0 ? `RM${p.tip_rm}` : "Free (belanja air)"}
+              {p.tip_rm > 0 ? formatTip(p.tip_rm) : "Free (belanja air)"}
             </dd>
           </div>
           {p.accepted_at && (
@@ -102,7 +102,7 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
       </div>
 
       {p.last_not_found_at && isOwner && p.status !== "OPEN" && (
-        <p className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-800">
+        <p className="rounded-2xl rounded-2xl bg-amber-tint p-4 text-sm text-amber-text">
           A runner checked at {formatTime(p.last_not_found_at)}: not on the shelf yet.
         </p>
       )}
@@ -112,20 +112,20 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
       {isOwner && p.status === "OPEN" && (
         <>
           {p.last_not_found_at && (
-            <p className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-800">
+            <p className="rounded-2xl rounded-2xl bg-amber-tint p-4 text-sm text-amber-text">
               A runner checked at {formatTime(p.last_not_found_at)}, your parcel
               wasn&apos;t on the shelf yet. Still open for others.
             </p>
           )}
           <p className="rounded-2xl bg-white p-4 text-gray-600 shadow-sm">
-            Waiting for a blockmate. 🏃
+            Waiting for a blockmate.
           </p>
           <CancelRequestButton parcelId={p.id} />
         </>
       )}
 
       {p.status === "CANCELLED" && (
-        <p className="rounded-2xl bg-gray-100 p-4 text-gray-600">
+        <p className="rounded-2xl rounded-2xl bg-pill-grey-bg p-4 text-pill-grey-text">
           This request was cancelled.
         </p>
       )}
@@ -147,7 +147,7 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
       {p.status === "COLLECTED" && isOwner && (
         <p className="rounded-2xl bg-white p-4 text-gray-600 shadow-sm">
           Parcel collected at {formatTime(p.collected_at)}. Your runner is on the way
-          to {p.dropoff_location}. 🏃
+          to {p.dropoff_location}.
         </p>
       )}
 
@@ -167,8 +167,8 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
       )}
       {p.status === "DELIVERED" && isRunner && (
         <div className="flex flex-col gap-2">
-          <p className="rounded-2xl bg-green-50 p-4 text-green-800 shadow-sm">
-            Delivered! 🎉
+          <p className="rounded-2xl rounded-2xl bg-pill-green-bg p-4 text-pill-green-text">
+            Delivered!
           </p>
           {p.tip_rm > 0 && !p.tip_paid && (
             <TipReceivedButton parcelId={p.id} tipRm={p.tip_rm} />
@@ -248,9 +248,9 @@ async function OwnerDelivered({
   return (
     <>
       <div className="rounded-2xl bg-amber-50 p-4 shadow-sm">
-        <p className="text-lg font-bold">Delivered! 🎉</p>
+        <p className="text-lg font-bold">Delivered!</p>
         <p className="mt-1 text-base">
-          Please tip <span className="font-bold">RM{tipRm}</span> to{" "}
+          Please tip <span className="font-bold">{formatTip(tipRm)}</span> to{" "}
           <span className="font-bold">{runnerName}</span>.
         </p>
         {qrUrl ? (
@@ -282,7 +282,7 @@ async function OwnerDelivered({
         )}
       </div>
       {photoUrl && (
-        <div className="rounded-2xl bg-white p-4 shadow-sm">
+        <div className="card-v3 p-4">
           <p className="mb-2 text-sm font-bold">Drop-off photo</p>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

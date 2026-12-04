@@ -53,7 +53,7 @@ export function AcceptedSection({
           <p className="flex items-center gap-3 rounded-2xl bg-white p-4 text-base shadow-sm">
             <Avatar name={counterpart.name} photoPath={counterpart.photo_path} size={48} />
             <span>
-              <span className="font-bold">{counterpart.name}</span> is on it 🏃
+              <span className="font-bold">{counterpart.name}</span> is on it
             </span>
           </p>
           <OwnerAcceptedActions parcelId={parcel.id} runnerName={counterpart.name} />
@@ -61,13 +61,13 @@ export function AcceptedSection({
       )}
       {counterpart && !isOwner && (
         <>
-          <div className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm">
+          <div className="flex items-center gap-3 card-v3 p-3">
             <Avatar name={counterpart.name} photoPath={counterpart.photo_path} size={40} />
             <p className="text-sm text-gray-600">
               Picking up for <span className="font-bold">{counterpart.name}</span>
             </p>
           </div>
-          <div className="rounded-2xl border-2 border-teal-700 bg-white p-4 shadow-sm">
+          <div className="rounded-2xl bg-white p-4 shadow-sm">
             <p className="mb-2 text-xs font-bold uppercase tracking-wide text-teal-700">
               Wakil Ambil — show to Bilik Parcel staff
             </p>

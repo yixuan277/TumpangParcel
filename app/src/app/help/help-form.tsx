@@ -53,7 +53,7 @@ export default function HelpForm() {
         tumpangparcel.help@gmail.com
       </p>
 
-      <form onSubmit={handleSubmit} className="rounded-2xl bg-white p-4 shadow-sm">
+      <form onSubmit={handleSubmit} className="card-v3 p-4">
         <label htmlFor="feedback" className="mb-1 block text-sm font-semibold">
           Or send us a quick message
         </label>

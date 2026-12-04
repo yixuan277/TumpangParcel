@@ -7,7 +7,7 @@ export default function PushSettings() {
   const { state, busy, error, subscribe, unsubscribe, iosHint } = usePush();
 
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-sm">
+    <div className="card-v3 p-4">
       <p className="font-bold">Notifications</p>
       <p className="mb-3 text-sm text-gray-600">
         Get a push on your phone when something happens to your parcels — even with

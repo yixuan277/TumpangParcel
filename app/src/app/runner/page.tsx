@@ -1,9 +1,10 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import RunnerBoard from "./runner-board";
 import { ProfileAvatarLink } from "@/components/profile-avatar-link";
+import { TabBar } from "@/components/tab-bar";
+import { ChevronDown } from "lucide-react";
 
 async function Board() {
   const supabase = await createClient();
@@ -45,17 +46,20 @@ export const metadata = { title: "Help collect parcels — TumpangParcel" };
 
 export default function RunnerPage() {
   return (
-    <main className="flex flex-1 flex-col gap-4 py-6">
-      <div className="flex items-center justify-between gap-3">
-        <Link href="/" className="text-sm text-teal-700 underline">
-          ← Back
-        </Link>
-        <ProfileAvatarLink />
+    <main className="flex flex-1 flex-col gap-3.5 py-[18px] pb-[110px]">
+      <div className="flex items-center justify-between">
+        <div>
+          <div className="flex items-center gap-1 text-xs font-semibold text-ink-2">
+            Kolej <ChevronDown size={14} aria-hidden />
+          </div>
+          <h1 className="font-brand mt-1 text-2xl">Help collect</h1>
+        </div>
+        <ProfileAvatarLink size={42} />
       </div>
-      <h1 className="text-2xl font-bold">Help collect parcels 🏃</h1>
       <Suspense fallback={<BoardSkeleton />}>
         <Board />
       </Suspense>
+      <TabBar />
     </main>
   );
 }

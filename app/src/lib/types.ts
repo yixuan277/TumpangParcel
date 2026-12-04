@@ -86,7 +86,7 @@ export const TIP_OPTIONS = [
   { value: -1, label: "Other" },
 ] as const;
 
-export const TIP_MIN_CUSTOM = 4;
+export const TIP_MIN_CUSTOM = 0.5;
 export const TIP_MAX_CUSTOM = 20;
 
 export const STATUS_LABELS: Record<Parcel["status"], string> = {

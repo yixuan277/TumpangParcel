@@ -1,21 +1,37 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-jakarta);
+  --font-sans: var(--font-body);
 
-  /* Palette (spec section 10) */
-  --color-paper: #faf7f2;
-  --color-ink: #1f2937;
-  --color-teal-700: #0f766e;
-  --color-teal-600: #0d9488;
-  --color-teal-50: #f0fdfa;
-  --color-teal-800: #115e59;
-  --color-amber-500: #f59e0b;
-  --color-amber-400: #fbbf24;
-  --color-amber-100: #fef3c7;
-  --color-amber-50: #fffbeb;
-  --color-amber-800: #92400e;
-  --color-amber-700: #b45309;
+  /* ui-v3 palette */
+  --color-mint-top: #ddf3ee;
+  --color-mint-mid: #eef8f5;
+  --color-mint-bottom: #f7faf9;
+  --color-ink: #0f2a2a;
+  --color-ink-2: #5b7471;
+  --color-ink-3: #8aa19e;
+  --color-primary: #0f766e;
+  --color-primary-2: #0d9488;
+  --color-primary-3: #14b8a6;
+  --color-teal-tint: #e6f6f2;
+
+  /* pill colours */
+  --color-pill-green-bg: #dcfce7;
+  --color-pill-green-text: #15803d;
+  --color-pill-amber-bg: #fef3c7;
+  --color-pill-amber-text: #b45309;
+  --color-pill-teal-bg: #e6f6f2;
+  --color-pill-teal-text: #0f766e;
+  --color-pill-grey-bg: #f1f5f4;
+  --color-pill-grey-text: #38524f;
+
+  --color-card-line: #eef3f2;
+
+  --color-amber-strong: #f59e0b;
+  --color-amber-soft: #fbbf24;
+  --color-amber-tint: #fef3c7;
+  --color-amber-text: #b45309;
+
   --color-green-600: #16a34a;
   --color-green-700: #15803d;
   --color-green-50: #f0fdf4;
@@ -23,17 +39,54 @@
   --color-red-600: #dc2626;
   --color-red-700: #b91c1c;
   --color-red-50: #fef2f2;
+
+  /* legacy token aliases (kept so older usages keep working) */
+  --color-teal-700: #0f766e;
+  --color-teal-600: #0d9488;
+  --color-teal-800: #0f766e;
+  --color-teal-50: #e6f6f2;
+  --color-amber-500: #f59e0b;
+  --color-amber-400: #fbbf24;
+  --color-amber-100: #fef3c7;
+  --color-amber-50: #fef9e7;
+  --color-amber-700: #b45309;
+  --color-amber-800: #b45309;
 }
 
 body {
-  background: var(--color-paper);
+  background: var(--color-mint-bottom);
   color: var(--color-ink);
-  font-size: 16px;
+  font-size: 15px;
+}
+
+/* ui-v3 mint gradient page background */
+.app-bg {
+  background: linear-gradient(180deg, #ddf3ee 0%, #eef8f5 34%, #f7faf9 60%);
+}
+
+/* Card (radius 20px, soft shadow, no borders) */
+.card-v3 {
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 2px 12px rgba(15, 42, 42, 0.05);
+}
+
+/* Gradient hero */
+.hero-gradient {
+  background: linear-gradient(135deg, #0f766e 0%, #0d9488 70%, #14b8a6 100%);
+  box-shadow: 0 12px 28px rgba(15, 118, 110, 0.28);
+}
+
+/* Brand headline font: Montserrat ExtraBold Italic — page titles only. */
+.font-brand {
+  font-family: var(--font-brand);
+  font-weight: 800;
+  font-style: italic;
 }
 
 /* Visible focus rings for keyboard/screen-reader users */
 :focus-visible {
-  outline: 2px solid var(--color-teal-700);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
@@ -42,4 +95,9 @@ select,
 textarea,
 button {
   font-size: 16px; /* prevent iOS zoom */
+}
+
+/* Bottom tab bar safe-area padding */
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }

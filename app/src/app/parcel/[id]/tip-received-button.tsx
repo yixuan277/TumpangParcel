@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
+import { formatTip } from "@/lib/format";
 
 export function TipReceivedButton({
   parcelId,
@@ -44,7 +45,7 @@ export function TipReceivedButton({
         disabled={working}
         className="min-h-[52px] w-full rounded-full bg-green-600 text-base font-bold text-white disabled:opacity-60"
       >
-        {working ? "Confirming…" : `Tip received (RM${tipRm}) ✅`}
+        {working ? "Confirming…" : `Tip received (${formatTip(tipRm)}) ✅`}
       </button>
       {error && <p className="text-sm text-red-600">{error}</p>}
     </div>

@@ -110,7 +110,7 @@ export default function NotificationsList() {
                 type="button"
                 onClick={() => markRead(n.id, n.parcel_id)}
                 className={`flex w-full flex-col items-start rounded-2xl p-4 text-left shadow-sm ${
-                  n.read_at ? "bg-white opacity-70" : "bg-teal-50"
+                  n.read_at ? "card-v3 opacity-70" : "bg-teal-tint"
                 }`}
               >
                 <span className="text-sm font-semibold text-gray-900">

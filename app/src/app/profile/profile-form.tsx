@@ -256,7 +256,7 @@ export default function ProfileForm() {
   return (
     <div className="flex flex-col gap-4">
       {/* Identity card */}
-      <div className="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm">
+      <div className="flex items-center gap-4 card-v3 p-4">
         <Avatar name={profile.name} photoPath={profile.photo_path} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-lg font-bold">{profile.name}</p>
@@ -278,7 +278,7 @@ export default function ProfileForm() {
 
       {/* Edit form */}
       {editing && (
-        <form onSubmit={saveProfile} className="rounded-2xl bg-white p-4 shadow-sm">
+        <form onSubmit={saveProfile} className="card-v3 p-4">
           <div className="flex flex-col gap-3">
             <div>
               <label htmlFor="edit-name" className="mb-1 block text-sm font-semibold">
@@ -352,7 +352,7 @@ export default function ProfileForm() {
       )}
 
       {/* Profile photo */}
-      <div className="rounded-2xl bg-white p-4 shadow-sm">
+      <div className="card-v3 p-4">
         <p className="font-bold">Profile photo</p>
         <p className="mb-3 text-sm text-gray-600">
           Profile photo (optional): add a clear photo of your face (your PutraVID
@@ -380,7 +380,7 @@ export default function ProfileForm() {
       </div>
 
       {/* DuitNow QR */}
-      <div className="rounded-2xl bg-white p-4 shadow-sm">
+      <div className="card-v3 p-4">
         <p className="mb-1 font-bold">Your DuitNow QR</p>
         <p className="mb-3 text-sm text-gray-600">
           Add your DuitNow QR so people can tip you.
@@ -414,7 +414,7 @@ export default function ProfileForm() {
       </div>
 
       {/* Save account */}
-      <form onSubmit={saveAccount} className="rounded-2xl bg-white p-4 shadow-sm">
+      <form onSubmit={saveAccount} className="card-v3 p-4">
         <p className="font-bold">Save my account</p>
         <p className="mb-3 text-sm text-gray-600">
           Add an email and password so you can log in on a new phone without losing
@@ -456,7 +456,7 @@ export default function ProfileForm() {
       </form>
 
       {/* Blocked users */}
-      <div className="rounded-2xl bg-white p-4 shadow-sm">
+      <div className="card-v3 p-4">
         <p className="font-bold">Blocked users</p>
         {blocked.length === 0 ? (
           <p className="mt-2 text-sm text-gray-500">You haven&apos;t blocked anyone.</p>
