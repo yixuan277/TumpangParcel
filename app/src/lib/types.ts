@@ -3,7 +3,7 @@ export const KOLEJ_OPTIONS = [
   "KC – Kolej Canselor",
   "KOSASS – Kolej Sultan Alaeddin Suleiman Shah",
   "KPZ – Kolej Pendeta Za'ba",
-  "Kolej 10",
+  "K10 – Kolej Sepuluh",
   "K12 – Kolej Dua Belas",
   "KTAG – Kolej Tan Sri Aishah Ghani",
   "K14 – Kolej Empat Belas",

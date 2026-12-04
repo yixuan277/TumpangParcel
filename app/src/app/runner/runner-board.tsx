@@ -292,7 +292,7 @@ export default function RunnerBoard({
                   </p>
                   <p className="flex items-center gap-1 text-sm text-gray-600">
                     <SizeIcon size={p.size} />
-                    <span>waiting {waitingMinutes(p.created_at)}</span>
+                    <span>{waitingMinutes(p.created_at)}</span>
                   </p>
                   <p className="text-sm text-gray-600">
                     Drop-off: {p.dropoff_location}
