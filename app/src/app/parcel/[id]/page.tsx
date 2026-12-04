@@ -10,6 +10,7 @@ import { CancelRequestButton } from "./cancel-button";
 import { AcceptedSection } from "./accepted-section";
 import { RunnerCollectedActions } from "./runner-collected-actions";
 import { TipReceivedButton } from "./tip-received-button";
+import { CounterpartReportButton } from "./counterpart-report-button";
 import { AutoRefresh } from "./auto-refresh";
 import { NextStepBanner } from "./next-step-banner";
 import { ParcelToast } from "./parcel-toast";
@@ -179,6 +180,22 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
           )}
         </div>
       )}
+
+      {/* Secondary, below all main actions and tip cards. Shown for the
+          counterpart once one exists; never on OPEN parcels or to
+          non-participants. CANCELLED parcels need get_counterpart to
+          succeed, otherwise it stays hidden. */}
+      {(isOwner || isRunner) &&
+        ["ACCEPTED", "COLLECTED", "DELIVERED", "CANCELLED"].includes(p.status) &&
+        p.status !== "OPEN" &&
+        p.runner_id !== null && (
+          <div className="mt-2">
+            <CounterpartReportButton
+              parcelId={p.id}
+              reportedId={isOwner ? p.runner_id : p.owner_id}
+            />
+          </div>
+        )}
     </>
   );
 }

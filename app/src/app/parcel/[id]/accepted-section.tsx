@@ -7,7 +7,6 @@ import type { Parcel } from "@/lib/types";
 import { OwnerAcceptedActions } from "./owner-accepted-actions";
 import { RunnerAcceptedActions } from "./runner-accepted-actions";
 import { WakilAmbilFullscreen } from "./wakil-ambil-fullscreen";
-import { ReportBlockButton } from "./report-block-button";
 import { Avatar } from "@/components/avatar";
 import { AutoRefresh } from "./auto-refresh";
 
@@ -58,10 +57,6 @@ export function AcceptedSection({
             </span>
           </p>
           <OwnerAcceptedActions parcelId={parcel.id} runnerName={counterpart.name} />
-          <ReportBlockButton
-            parcelId={parcel.id}
-            reportedId={parcel.runner_id}
-          />
         </>
       )}
       {counterpart && !isOwner && (
@@ -100,10 +95,6 @@ export function AcceptedSection({
             parcelId={parcel.id}
             ownerName={counterpart.name}
             ownerWhatsapp={counterpart.whatsapp}
-          />
-          <ReportBlockButton
-            parcelId={parcel.id}
-            reportedId={parcel.owner_id}
           />
         </>
       )}

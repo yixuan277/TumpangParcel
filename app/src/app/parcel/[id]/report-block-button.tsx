@@ -76,7 +76,7 @@ export function ReportBlockButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="min-h-[44px] w-full rounded-full border border-gray-300 bg-white px-4 py-3 text-sm font-bold text-gray-600"
+        className="min-h-[44px] w-full text-center text-xs font-semibold text-gray-500 underline"
       >
         Report or block this user
       </button>
