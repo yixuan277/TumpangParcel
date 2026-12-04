@@ -8,12 +8,12 @@ export default function NewRequestPage() {
   return (
     <main className="flex flex-1 flex-col gap-4 py-6">
       <div className="flex items-center justify-between gap-3">
-        <Link href="/" className="text-sm text-teal-700 underline">
+        <Link href="/" className="text-sm text-swoosh underline">
           ← Back
         </Link>
         <ProfileAvatarLink />
       </div>
-      <h1 className="text-2xl font-bold">Request a pickup</h1>
+      <h1 className="font-brand text-2xl tracking-tight">Request a pickup</h1>
       <p className="text-gray-600">
         A blockmate will collect it from Bilik Parcel and bring it to your block.
       </p>

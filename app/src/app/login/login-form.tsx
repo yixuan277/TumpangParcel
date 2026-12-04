@@ -102,7 +102,7 @@ export default function LoginForm() {
       </button>
       <p className="text-center text-sm">
         New here?{" "}
-        <Link href="/onboarding" className="font-semibold text-teal-700 underline">
+        <Link href="/onboarding" className="font-semibold text-swoosh underline">
           Create an account
         </Link>
       </p>

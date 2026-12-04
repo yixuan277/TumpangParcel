@@ -265,7 +265,7 @@ async function OwnerDelivered({
               href={qrUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 flex min-h-[44px] items-center justify-center rounded-full bg-amber-500 px-4 py-3 text-sm font-bold text-gray-900"
+              className="mt-3 flex min-h-[44px] items-center justify-center rounded-full bg-amber-500 px-4 py-3 text-sm font-bold text-navy"
             >
               Save QR (open image)
             </a>
@@ -303,10 +303,10 @@ export default function ParcelPage({
 }) {
   return (
     <main className="flex flex-1 flex-col gap-4 py-6 pb-28">
-      <Link href="/" className="text-sm text-teal-700 underline">
+      <Link href="/" className="text-sm text-swoosh underline">
         ← Back
       </Link>
-      <h1 className="text-2xl font-bold">Parcel</h1>
+      <h1 className="font-brand text-2xl tracking-tight">Parcel</h1>
       <Suspense fallback={<p className="text-sm text-gray-500">Loading…</p>}>
         <ParcelContent params={params} />
       </Suspense>

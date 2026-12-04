@@ -1,21 +1,31 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-jakarta);
+  --font-sans: var(--font-body);
 
-  /* Palette (spec section 10) */
-  --color-paper: #faf7f2;
-  --color-ink: #1f2937;
-  --color-teal-700: #0f766e;
-  --color-teal-600: #0d9488;
-  --color-teal-50: #f0fdfa;
-  --color-teal-800: #115e59;
-  --color-amber-500: #f59e0b;
-  --color-amber-400: #fbbf24;
-  --color-amber-100: #fef3c7;
-  --color-amber-50: #fffbeb;
-  --color-amber-800: #92400e;
-  --color-amber-700: #b45309;
+  /* Brand palette — teal/cream token names remapped to the new colours
+     so all existing usages keep working. */
+  --color-paper: #f6f8fb;            /* page background: cool grey-white */
+  --color-ink: #0d3b66;              /* body text is navy on light grey */
+  --color-navy: #0d3b66;
+  --color-orange: #f47b20;
+  --color-swoosh: #1f7bc1;
+
+  /* teal-* → navy (primary) */
+  --color-teal-700: #0d3b66;
+  --color-teal-600: #0d3b66;
+  --color-teal-800: #082a4a;
+  --color-teal-50: #eef3f9;
+
+  /* amber-* → orange (accent). Text on orange is navy. */
+  --color-amber-500: #f47b20;
+  --color-amber-400: #f47b20;
+  --color-amber-100: #fde4d0;
+  --color-amber-50: #fdf1e7;
+  --color-amber-800: #0d3b66;
+  --color-amber-700: #0d3b66;
+
+  /* green/red semantics kept, grey Demo tag kept */
   --color-green-600: #16a34a;
   --color-green-700: #15803d;
   --color-green-50: #f0fdf4;
@@ -23,6 +33,9 @@
   --color-red-600: #dc2626;
   --color-red-700: #b91c1c;
   --color-red-50: #fef2f2;
+
+  /* swoosh blue for links/info — mapped over the old green-link usages */
+  --color-green-link: #1f7bc1;
 }
 
 body {
@@ -31,9 +44,16 @@ body {
   font-size: 16px;
 }
 
+/* Brand headline font: Montserrat ExtraBold Italic — title + page H1s only. */
+.font-brand {
+  font-family: var(--font-brand);
+  font-weight: 800;
+  font-style: italic;
+}
+
 /* Visible focus rings for keyboard/screen-reader users */
 :focus-visible {
-  outline: 2px solid var(--color-teal-700);
+  outline: 2px solid var(--color-navy);
   outline-offset: 2px;
 }
 

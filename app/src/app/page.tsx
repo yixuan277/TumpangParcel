@@ -83,7 +83,7 @@ export default function Home() {
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Logo />
-          <h1 className="text-2xl font-bold tracking-tight">TumpangParcel</h1>
+          <h1 className="font-brand text-2xl tracking-tight">TumpangParcel</h1>
         </div>
         <div className="flex items-center gap-1">
           <NotificationBell />
@@ -104,7 +104,7 @@ export default function Home() {
           className="flex min-h-[120px] flex-col justify-center gap-1 rounded-2xl bg-teal-700 p-4 text-white shadow-sm"
         >
           <span className="text-base font-bold">📦 Request a pickup</span>
-          <span className="text-xs text-teal-50">
+          <span className="text-xs text-[#D8E4F0]">
             Post it, a blockmate collects it
           </span>
         </Link>
@@ -112,7 +112,7 @@ export default function Home() {
           href="/runner"
           className="flex min-h-[120px] flex-col justify-center gap-1 rounded-2xl bg-white p-4 shadow-sm"
         >
-          <span className="text-base font-bold">🏃 Help collect parcels</span>
+          <span className="text-base font-bold text-orange">🏃 Help collect parcels</span>
           <span className="text-xs text-gray-500">
             Earn tips, save someone a trip
           </span>
@@ -124,11 +124,11 @@ export default function Home() {
       </Suspense>
 
       <footer className="mt-4 border-t border-gray-200 pt-4 text-center text-sm">
-        <Link href="/help" className="text-teal-700 underline">
+        <Link href="/help" className="text-swoosh underline">
           Need help? Contact us
         </Link>
         <span className="mx-2 text-gray-300">·</span>
-        <Link href="/profile" className="text-teal-700 underline">
+        <Link href="/profile" className="text-swoosh underline">
           My profile
         </Link>
       </footer>

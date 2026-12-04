@@ -22,10 +22,10 @@ export const metadata = { title: "Profile — TumpangParcel" };
 export default function ProfilePage() {
   return (
     <main className="flex flex-1 flex-col gap-4 py-6">
-      <Link href="/" className="text-sm text-teal-700 underline">
+      <Link href="/" className="text-sm text-swoosh underline">
         ← Back
       </Link>
-      <h1 className="text-2xl font-bold">My profile</h1>
+      <h1 className="font-brand text-2xl tracking-tight">My profile</h1>
       <Suspense fallback={<p className="text-sm text-gray-500">Loading…</p>}>
         <Gate />
       </Suspense>

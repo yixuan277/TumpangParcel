@@ -485,7 +485,7 @@ export default function ProfileForm() {
 
       <p className="text-center text-sm">
         Need help?{" "}
-        <Link href="/help" className="font-semibold text-teal-700 underline">
+        <Link href="/help" className="font-semibold text-swoosh underline">
           Contact us
         </Link>
       </p>

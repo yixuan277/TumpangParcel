@@ -1,27 +1,29 @@
-import { Package } from "lucide-react";
+import Image from "next/image";
 
-export function Logo({ size = 28 }: { size?: number }) {
+/** Brand mark (transparent PNG, light backgrounds only). */
+export function Logo({ height = 40 }: { height?: number }) {
   return (
-    <span
-      className="relative inline-flex items-center justify-center rounded-xl bg-teal-700 text-white"
-      style={{ width: size, height: size }}
-      aria-hidden
-    >
-      <Package size={size * 0.62} strokeWidth={2.2} />
-      {/* little arrow = a blockmate carrying it */}
-      <svg
-        viewBox="0 0 24 24"
-        className="absolute -right-1 -bottom-1 rounded-full bg-amber-400 text-gray-900"
-        style={{ width: size * 0.5, height: size * 0.5 }}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M5 12h14" />
-        <path d="m13 6 6 6-6 6" />
-      </svg>
-    </span>
+    <Image
+      src="/brand/logo-mark.png"
+      alt="TumpangParcel"
+      width={1024}
+      height={1024}
+      priority
+      style={{ height, width: "auto" }}
+    />
+  );
+}
+
+/** Full brand lockup (transparent PNG, light backgrounds only). */
+export function LogoFull({ height = 64 }: { height?: number }) {
+  return (
+    <Image
+      src="/brand/logo-full.png"
+      alt="TumpangParcel"
+      width={2054}
+      height={857}
+      priority
+      style={{ height, width: "auto", maxWidth: "100%" }}
+    />
   );
 }

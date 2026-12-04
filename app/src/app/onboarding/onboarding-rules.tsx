@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { LogoFull } from "@/components/logo";
 
 const NOT_CARRIED = [
   "Cash and other valuables",
@@ -20,7 +21,10 @@ export default function OnboardingRules({
 
   return (
     <div className="rounded-2xl bg-white p-5 shadow-sm">
-      <h1 className="text-2xl font-bold">Before you start</h1>
+      <div className="mb-4 flex justify-center">
+        <LogoFull height={56} />
+      </div>
+      <h1 className="font-brand text-2xl tracking-tight">Before you start</h1>
       <ul className="mt-3 flex flex-col gap-2 text-sm text-gray-700">
         <li>📦 We only handle parcels — nothing else.</li>
         <li>💰 Tips are in RM only.</li>

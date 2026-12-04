@@ -345,7 +345,7 @@ export default function NewRequestForm() {
               <button
                 type="button"
                 onClick={() => setShowWeight(true)}
-                className="mt-2 text-sm font-semibold text-teal-700 underline"
+                className="mt-2 text-sm font-semibold text-swoosh underline"
               >
                 Know the weight? Add kg
               </button>
@@ -447,7 +447,7 @@ export default function NewRequestForm() {
                   onClick={() => selectTip(t.value)}
                   className={`min-h-[44px] rounded-full border px-1 py-2 text-sm font-bold ${
                     tipRm === t.value
-                      ? "border-amber-500 bg-amber-400 text-gray-900"
+                      ? "border-amber-500 bg-amber-400 text-navy"
                       : "border-gray-300 bg-white text-gray-700"
                   }`}
                 >
@@ -557,7 +557,7 @@ export default function NewRequestForm() {
       )}
 
       <p className="text-center text-xs text-gray-500">
-        <Link href="/" className="text-teal-700 underline">
+        <Link href="/" className="text-swoosh underline">
           Back to home
         </Link>
       </p>
