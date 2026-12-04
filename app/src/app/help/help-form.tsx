@@ -44,13 +44,13 @@ export default function HelpForm() {
   return (
     <div className="flex flex-col gap-4">
       <a
-        href="mailto:moseldevteam@gmail.com?subject=TumpangParcel%20help"
+        href="mailto:tumpangparcel.help@gmail.com?subject=TumpangParcel%20help"
         className="flex min-h-[52px] items-center justify-center rounded-full bg-teal-700 text-base font-bold text-white"
       >
         Email us
       </a>
       <p className="text-center text-xs text-gray-500">
-        moseldevteam@gmail.com
+        tumpangparcel.help@gmail.com
       </p>
 
       <form onSubmit={handleSubmit} className="rounded-2xl bg-white p-4 shadow-sm">
