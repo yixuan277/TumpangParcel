@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
 import { ensureSession } from "@/lib/auth";
-import { normalizeWhatsApp } from "@/lib/whatsapp";
+import { normalizePhone } from "@/lib/phone";
 import { KOLEJ_OPTIONS } from "@/lib/types";
 
 export default function OnboardingForm() {
@@ -23,10 +23,10 @@ export default function OnboardingForm() {
     if (!name.trim()) nextErrors.name = "Please enter your name.";
     if (!kolej) nextErrors.kolej = "Please select your kolej.";
     if (!block.trim()) nextErrors.block = "Please enter your block (e.g. Blok A).";
-    const normalized = normalizeWhatsApp(whatsapp);
+    const normalized = normalizePhone(whatsapp);
     if (!normalized) {
       nextErrors.whatsapp =
-        "Enter a valid Malaysian mobile number, e.g. 012-345 6789.";
+        "Enter a valid phone number, e.g. 012-345 6789 (8-15 digits).";
     }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
