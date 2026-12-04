@@ -543,11 +543,18 @@ export default function NewRequestForm() {
 
       <button
         type="submit"
-        disabled={submitting}
+        disabled={submitting || !profileLoaded || !dropoffKolej}
         className="min-h-[52px] w-full rounded-full bg-teal-700 text-base font-bold text-white disabled:opacity-60"
       >
-        {submitting ? "Posting…" : "Post request"}
+        {submitting
+          ? "Posting…"
+          : !profileLoaded || !dropoffKolej
+            ? "Loading…"
+            : "Post request"}
       </button>
+      {(!profileLoaded || !dropoffKolej) && !submitting && (
+        <p className="text-center text-xs text-gray-500">Loading your details…</p>
+      )}
 
       <p className="text-center text-xs text-gray-500">
         <Link href="/" className="text-teal-700 underline">
