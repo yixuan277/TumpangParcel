@@ -46,10 +46,23 @@ async function currentState(): Promise<PushState> {
   const permission = Notification.permission;
   if (permission === "denied") return "denied";
 
-  const reg = await navigator.serviceWorker.ready;
+  // Never await serviceWorker.ready here: it hangs when no worker is
+  // registered yet (first-time users). getRegistration resolves to null.
+  const reg = await navigator.serviceWorker.getRegistration();
+  if (!reg) return "off";
   const sub = await reg.pushManager.getSubscription();
   if (permission === "granted" && sub) return "on";
   return "off";
+}
+
+/** Run currentState() with a 3s safety timeout so the UI never stays on "loading". */
+function withTimeout(): Promise<PushState> {
+  return Promise.race([
+    currentState().catch(() => "off" as PushState),
+    new Promise<PushState>((resolve) => {
+      setTimeout(() => resolve("off"), 3000);
+    }),
+  ]);
 }
 
 const IOS_HINT =
@@ -70,7 +83,7 @@ export function usePush() {
         setState(s);
         return;
       }
-      setState(await currentState());
+      setState(await withTimeout());
     })();
     return () => {
       cancelled = true;
