@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
 import { getMyProfile } from "@/lib/profile-client";
+import { formatTip } from "@/lib/format";
 import { DEMO_KOLEJ, KOLEJ_OPTIONS, type Parcel, type Profile } from "@/lib/types";
 
 function waitingMinutes(createdIso: string | null): string {
@@ -130,7 +131,7 @@ export default function RunnerBoard({
       if (sizeFilter && p.size !== sizeFilter) return false;
       if (
         tipFilter === "free" ? p.tip_rm !== 0
-        : tipFilter === "low" ? !(p.tip_rm >= 1 && p.tip_rm <= 2)
+        : tipFilter === "low" ? !(p.tip_rm > 0 && p.tip_rm < 3)
         : tipFilter === "high" ? !(p.tip_rm >= 3)
         : false
       )
@@ -305,7 +306,7 @@ export default function RunnerBoard({
                       : "bg-pill-grey-bg text-pill-grey-text"
                   }`}
                 >
-                  {p.tip_rm > 0 ? `RM${p.tip_rm}` : "Free"}
+                  {p.tip_rm > 0 ? formatTip(p.tip_rm) : "Free"}
                 </span>
               </div>
               <div className="mt-2.5 flex gap-3.5 text-[11.5px] text-ink-2">

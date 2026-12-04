@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { StatusStepper } from "@/components/status-stepper";
-import { formatTime } from "@/lib/format";
+import { formatTime, formatTip } from "@/lib/format";
 import type { Parcel } from "@/lib/types";
 import { DEMO_KOLEJ } from "@/lib/types";
 import { CancelRequestButton } from "./cancel-button";
@@ -85,7 +85,7 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
           <div className="flex justify-between gap-4">
             <dt className="text-gray-500">Tip</dt>
             <dd className="font-semibold">
-              {p.tip_rm > 0 ? `RM${p.tip_rm}` : "Free (belanja air)"}
+              {p.tip_rm > 0 ? formatTip(p.tip_rm) : "Free (belanja air)"}
             </dd>
           </div>
           {p.accepted_at && (
@@ -250,7 +250,7 @@ async function OwnerDelivered({
       <div className="rounded-2xl bg-amber-50 p-4 shadow-sm">
         <p className="text-lg font-bold">Delivered!</p>
         <p className="mt-1 text-base">
-          Please tip <span className="font-bold">RM{tipRm}</span> to{" "}
+          Please tip <span className="font-bold">{formatTip(tipRm)}</span> to{" "}
           <span className="font-bold">{runnerName}</span>.
         </p>
         {qrUrl ? (

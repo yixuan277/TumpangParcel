@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Package, ChevronRight, MapPin, Sparkles } from "lucide-react";
 import type { Parcel } from "@/lib/types";
+import { formatTip } from "@/lib/format";
 
 const STEPS = ["Open", "Accepted", "Collected", "Delivered"] as const;
 
@@ -73,7 +74,7 @@ export function HomeHero({ parcel }: { parcel: Parcel | null }) {
       </p>
       <small className="text-[11px] opacity-80">
         Drop-off: {parcel.dropoff_location} · Tip{" "}
-        {parcel.tip_rm > 0 ? `RM${parcel.tip_rm}` : "Free"}
+        {parcel.tip_rm > 0 ? formatTip(parcel.tip_rm) : "Free"}
       </small>
 
       {/* progress line */}

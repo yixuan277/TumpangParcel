@@ -17,6 +17,7 @@ import {
   type Parcel,
   type Profile,
 } from "@/lib/types";
+import { formatTip } from "@/lib/format";
 
 const inputClass =
   "min-h-[44px] w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-base outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/30";
@@ -82,10 +83,10 @@ export default function NewRequestForm() {
   const previewTip =
     tipRm === -1
       ? customTip.trim()
-        ? `RM${customTip.trim()}`
+        ? formatTip(customTip.trim())
         : "Other"
       : tipRm > 0
-        ? `RM${tipRm}`
+        ? formatTip(tipRm)
         : "Free";
 
   async function handleScreenshot(e: React.ChangeEvent<HTMLInputElement>) {
@@ -161,8 +162,14 @@ export default function NewRequestForm() {
     let finalTip = tipRm;
     if (tipRm === -1) {
       finalTip = Number(customTip.trim());
-      if (!Number.isInteger(finalTip) || finalTip < TIP_MIN_CUSTOM || finalTip > TIP_MAX_CUSTOM)
-        nextErrors.tip = `Enter a whole number from RM${TIP_MIN_CUSTOM} to RM${TIP_MAX_CUSTOM}.`;
+      const valid =
+        Number.isFinite(finalTip) &&
+        finalTip >= TIP_MIN_CUSTOM &&
+        finalTip <= TIP_MAX_CUSTOM &&
+        Math.round(finalTip * 100) % 50 === 0; // 50-sen steps
+      if (!valid)
+        nextErrors.tip =
+          "Enter an amount from RM0.50 to RM20, in steps of 50 sen.";
     }
     if (!dropoffKolej) nextErrors.dropoffKolej = "Select a drop-off kolej.";
     if (!dropoffLocation.trim())
@@ -458,15 +465,15 @@ export default function NewRequestForm() {
             {tipRm === -1 && (
               <div className="mt-2">
                 <label htmlFor="custom-tip" className="mb-1 block text-sm font-semibold">
-                  Your tip (RM{TIP_MIN_CUSTOM}–{TIP_MAX_CUSTOM}, whole numbers)
+                  Your tip (RM{TIP_MIN_CUSTOM}–{TIP_MAX_CUSTOM}, steps of 50 sen)
                 </label>
                 <input
                   id="custom-tip"
                   type="number"
                   min={TIP_MIN_CUSTOM}
                   max={TIP_MAX_CUSTOM}
-                  step="1"
-                  inputMode="numeric"
+                  step="0.5"
+                  inputMode="decimal"
                   className={inputClass}
                   value={customTip}
                   onChange={(e) => setCustomTip(e.target.value)}
