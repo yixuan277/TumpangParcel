@@ -1,17 +1,17 @@
 import { STATUS_LABELS, type Parcel } from "@/lib/types";
 
-const STATUS_STYLES: Record<Parcel["status"], string> = {
-  OPEN: "bg-teal-50 text-teal-700",
-  ACCEPTED: "bg-blue-50 text-blue-700",
-  COLLECTED: "bg-amber-50 text-amber-700",
-  DELIVERED: "bg-green-50 text-green-700",
-  CANCELLED: "bg-gray-100 text-gray-500",
+const PILL_STYLES: Record<Parcel["status"], string> = {
+  DELIVERED: "bg-pill-green-bg text-pill-green-text",
+  OPEN: "bg-pill-amber-bg text-pill-amber-text",
+  ACCEPTED: "bg-pill-teal-bg text-pill-teal-text",
+  COLLECTED: "bg-pill-teal-bg text-pill-teal-text",
+  CANCELLED: "bg-pill-grey-bg text-pill-grey-text",
 };
 
 export function StatusBadge({ status }: { status: Parcel["status"] }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${STATUS_STYLES[status]}`}
+      className={`flex-none rounded-full px-2.5 py-[5px] text-[11px] font-bold ${PILL_STYLES[status]}`}
     >
       {STATUS_LABELS[status]}
     </span>
