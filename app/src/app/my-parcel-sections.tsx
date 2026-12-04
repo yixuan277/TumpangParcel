@@ -37,15 +37,17 @@ function ParcelList({ parcels, emptyText }: { parcels: Parcel[]; emptyText: stri
               className="flex items-center py-3"
             >
               <ParcelBoxIcon />
-              <span className="ml-3 min-w-0 flex-1">
-                <b className="block truncate text-sm font-bold">
-                  {p.courier} · …{p.tracking_last4}
+              <span className="ml-3 flex min-w-0 flex-1 flex-col">
+                <span className="flex min-w-0 items-center gap-2">
+                  <b className="min-w-0 flex-1 truncate text-sm font-bold">
+                    {p.courier} · …{p.tracking_last4}
+                  </b>
                   {p.kolej === DEMO_KOLEJ && (
-                    <span className="ml-2 rounded-full bg-pill-grey-bg px-2 py-0.5 align-middle text-[10px] font-bold uppercase text-pill-grey-text">
+                    <span className="flex-none rounded-full bg-pill-grey-bg px-2 py-0.5 text-[10px] font-bold uppercase text-pill-grey-text">
                       Demo
                     </span>
                   )}
-                </b>
+                </span>
                 <span className="block text-[11.5px] text-ink-2">
                   {formatTime(p.created_at)}
                 </span>

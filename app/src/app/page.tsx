@@ -125,7 +125,7 @@ async function MyParcels() {
 
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col gap-3.5 py-[18px] pb-[110px]">
+    <main className="flex flex-1 flex-col gap-3.5 py-[18px] pb-[150px]">
       <Suspense fallback={null}>
         <Greeting />
       </Suspense>
