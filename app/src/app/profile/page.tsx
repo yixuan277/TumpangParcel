@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ProfileForm from "./profile-form";
+import PushSettings from "./push-settings";
 
 async function Gate() {
   const supabase = await createClient();
@@ -14,7 +15,12 @@ async function Gate() {
     .eq("id", userData.user.id)
     .maybeSingle();
   if (!profile) redirect("/onboarding");
-  return <ProfileForm />;
+  return (
+    <>
+      <ProfileForm />
+      <PushSettings />
+    </>
+  );
 }
 
 export const metadata = { title: "Profile — TumpangParcel" };
