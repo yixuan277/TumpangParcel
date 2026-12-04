@@ -4,10 +4,8 @@ import { useState } from "react";
 
 const NOT_CARRIED = [
   "Cash and other valuables",
-  "Food and drinks",
   "Fragile items",
   "Illegal items",
-  "Anything over about 10 kg",
 ];
 
 /** "Before you start" rules gate — shown before the onboarding form. */
