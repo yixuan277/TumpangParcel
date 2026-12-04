@@ -12,8 +12,10 @@ function isRecent(p: Parcel, tab: "recent" | "past"): boolean {
     p.status === "ACCEPTED" ||
     p.status === "COLLECTED" ||
     (p.status === "DELIVERED" &&
-      p.delivered_at &&
-      Date.now() - new Date(p.delivered_at).getTime() < 24 * 60 * 60 * 1000);
+      Boolean(
+        p.delivered_at &&
+          Date.now() - new Date(p.delivered_at).getTime() < 24 * 60 * 60 * 1000,
+      ));
   if (tab === "recent") return active;
   return !active; // older DELIVERED and CANCELLED
 }
