@@ -114,18 +114,12 @@ export function usePush() {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error("Not signed in.");
 
-      const { error: upsertError } = await supabase
-        .from("push_subscriptions")
-        .upsert(
-          {
-            user_id: userData.user.id,
-            endpoint: json.endpoint,
-            p256dh: json.keys.p256dh,
-            auth: json.keys.auth,
-          },
-          { onConflict: "endpoint" },
-        );
-      if (upsertError) throw upsertError;
+      const { error: rpcError } = await supabase.rpc("register_push", {
+        p_endpoint: json.endpoint,
+        p_p256dh: json.keys.p256dh,
+        p_auth: json.keys.auth,
+      });
+      if (rpcError) throw rpcError;
 
       setState("on");
     } catch (err) {
@@ -164,4 +158,24 @@ export function usePush() {
   }, []);
 
   return { state, busy, error, subscribe, unsubscribe, iosHint: IOS_HINT };
+}
+
+/**
+ * Best-effort cleanup used on Log out: unsubscribe the browser and delete the
+ * current endpoint's row so the device never keeps receiving a previous
+ * account's notifications. Never throws.
+ */
+export async function unsubscribeForLogout(): Promise<void> {
+  try {
+    if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (!sub) return;
+    const endpoint = sub.endpoint;
+    const supabase = createClient();
+    await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint);
+    await sub.unsubscribe();
+  } catch {
+    // best effort — sign out proceeds regardless
+  }
 }

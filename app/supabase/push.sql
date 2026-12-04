@@ -40,6 +40,51 @@ create policy "push_subscriptions: own delete" on public.push_subscriptions
 
 grant select, insert, delete on public.push_subscriptions to authenticated;
 
+-- ---------- register_push RPC ----------
+-- The client cannot upsert directly: ON CONFLICT DO UPDATE would need an UPDATE
+-- policy, and a stale endpoint row from a previous account is invisible under
+-- RLS so the insert would hit the unique constraint. This SECURITY DEFINER
+-- function replaces any row for the endpoint (any user) and inserts it for the
+-- current user. It validates the endpoint host against known push services so
+-- it can never be used to register an arbitrary URL.
+create or replace function public.register_push(p_endpoint text, p_p256dh text, p_auth text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'Not signed in';
+  end if;
+
+  if p_endpoint is null or p_endpoint !~ '^https://' or length(p_endpoint) > 1000 then
+    raise exception 'Invalid push endpoint';
+  end if;
+  if p_p256dh is null or length(p_p256dh) not between 1 and 500
+     or p_auth is null or length(p_auth) not between 1 and 500 then
+    raise exception 'Invalid subscription keys';
+  end if;
+
+  if not (
+    p_endpoint ~ '^https://(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com)(/|$)'
+    or p_endpoint ~ '^https://[^/]+\.push\.apple\.com(/|$)'
+    or p_endpoint ~ '^https://[^/]+\.notify\.windows\.com(/|$)'
+  ) then
+    raise exception 'Unsupported push service';
+  end if;
+
+  -- same browser may have been subscribed by a previous account
+  delete from push_subscriptions where endpoint = p_endpoint;
+
+  insert into push_subscriptions (user_id, endpoint, p256dh, auth)
+  values (auth.uid(), p_endpoint, p_p256dh, p_auth);
+end;
+$$;
+
+revoke execute on function public.register_push(text, text, text) from public, anon;
+grant execute on function public.register_push(text, text, text) to authenticated;
+
 -- ---------- push_config (server-only secrets; clients can NEVER read it) ----------
 create table if not exists public.push_config (
   key text primary key,

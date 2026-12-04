@@ -11,6 +11,28 @@ type SubscriptionJson = {
   keys: { p256dh: string; auth: string };
 };
 
+/**
+ * Only well-known push services are allowed — never request any other host.
+ * Mirrors the validation in push.sql register_push.
+ */
+function isAllowedPushEndpoint(endpoint: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(endpoint);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== "https:") return false;
+  const h = url.hostname;
+  return (
+    h === "fcm.googleapis.com" ||
+    h === "updates.push.services.mozilla.com" ||
+    h === "web.push.apple.com" ||
+    h.endsWith(".push.apple.com") ||
+    h.endsWith(".notify.windows.com")
+  );
+}
+
 type PushBody = {
   title: string;
   body: string;
@@ -113,6 +135,11 @@ export async function POST(request: Request) {
 
   await Promise.all(
     parsed.subscriptions.map(async (sub) => {
+      if (!isAllowedPushEndpoint(sub.endpoint)) {
+        // never request an unknown host
+        failed += 1;
+        return;
+      }
       try {
         await webpush.sendNotification(
           {
