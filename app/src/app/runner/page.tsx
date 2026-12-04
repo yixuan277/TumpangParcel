@@ -52,7 +52,7 @@ export default function RunnerPage() {
         </Link>
         <ProfileAvatarLink />
       </div>
-      <h1 className="text-2xl font-bold">Help collect parcels 🏃</h1>
+      <h1 className="font-brand text-2xl">Help collect parcels 🏃</h1>
       <Suspense fallback={<BoardSkeleton />}>
         <Board />
       </Suspense>

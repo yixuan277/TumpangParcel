@@ -31,7 +31,6 @@ export function Avatar({
   }, [photoPath]);
 
   const initial = (name || "?").trim().charAt(0).toUpperCase();
-  const hue = [...name].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
 
   if (url) {
     return (
@@ -52,7 +51,7 @@ export function Avatar({
         width: size,
         height: size,
         fontSize: size * 0.42,
-        backgroundColor: `hsl(${hue} 45% 38%)`,
+        backgroundColor: "#0F766E",
       }}
     >
       {initial}

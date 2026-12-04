@@ -14,7 +14,7 @@ export default function NotificationsPage() {
         </Link>
         <ProfileAvatarLink />
       </div>
-      <h1 className="text-2xl font-bold">Notifications</h1>
+      <h1 className="font-brand text-2xl">Notifications</h1>
       <Suspense fallback={<p className="text-sm text-gray-500">Loading…</p>}>
         <NotificationsList />
       </Suspense>

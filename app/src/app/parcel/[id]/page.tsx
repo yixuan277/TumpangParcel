@@ -306,7 +306,7 @@ export default function ParcelPage({
       <Link href="/" className="text-sm text-teal-700 underline">
         ← Back
       </Link>
-      <h1 className="text-2xl font-bold">Parcel</h1>
+      <h1 className="font-brand text-2xl">Parcel</h1>
       <Suspense fallback={<p className="text-sm text-gray-500">Loading…</p>}>
         <ParcelContent params={params} />
       </Suspense>
