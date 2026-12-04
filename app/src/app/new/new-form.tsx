@@ -211,7 +211,7 @@ export default function NewRequestForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-      <div className="rounded-2xl bg-white p-4 shadow-sm">
+      <div className="card-v3 p-4">
         <h2 className="mb-1 text-sm font-bold uppercase tracking-wide text-gray-500">
           1 · Screenshot (optional)
         </h2>
@@ -249,7 +249,7 @@ export default function NewRequestForm() {
         )}
       </div>
 
-      <div className="rounded-2xl bg-white p-4 shadow-sm">
+      <div className="card-v3 p-4">
         <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-gray-500">
           2 · Parcel details
         </h2>
@@ -380,7 +380,7 @@ export default function NewRequestForm() {
         </div>
       </div>
 
-      <div className="rounded-2xl bg-white p-4 shadow-sm">
+      <div className="card-v3 p-4">
         <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-gray-500">
           3 · Drop-off and tip
         </h2>
@@ -494,7 +494,7 @@ export default function NewRequestForm() {
         </div>
       </div>
 
-      <div className="rounded-2xl bg-white p-4 shadow-sm">
+      <div className="card-v3 p-4">
         <label className="flex items-start gap-3">
           <input
             type="checkbox"
