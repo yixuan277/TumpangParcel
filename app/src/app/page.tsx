@@ -4,9 +4,9 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile, Parcel } from "@/lib/types";
 import { DEMO_KOLEJ } from "@/lib/types";
-import { StatusBadge } from "@/components/status-badge";
 import { Logo } from "@/components/logo";
-import { formatTime } from "@/lib/format";
+import { NotificationBell } from "@/components/notification-bell";
+import { MyParcelSections } from "./my-parcel-sections";
 
 async function getMe(): Promise<{ user: string; profile: Profile } | null> {
   const supabase = await createClient();
@@ -60,53 +60,31 @@ async function MyParcels() {
     .select("*")
     .or(`owner_id.eq.${me.user},runner_id.eq.${me.user}`)
     .order("created_at", { ascending: false })
-    .limit(20);
+    .limit(50);
 
   const list = (parcels ?? []) as Parcel[];
-
-  if (list.length === 0) {
-    return (
-      <p className="rounded-2xl bg-white p-4 text-sm text-gray-500 shadow-sm">
-        No parcels yet. Post a request or help a blockmate!
-      </p>
-    );
-  }
+  const requested = list.filter((p) => p.owner_id === me.user);
+  const collecting = list.filter(
+    (p) => p.runner_id === me.user && p.owner_id !== me.user,
+  );
 
   return (
-    <ul className="flex flex-col gap-2">
-      {list.map((p) => (
-        <li key={p.id}>
-          <Link
-            href={`/parcel/${p.id}`}
-            className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm"
-          >
-            <span className="min-w-0">
-              <span className="block truncate font-semibold">
-                {p.recipient_name} · ...{p.tracking_last4}
-                {p.kolej === DEMO_KOLEJ && (
-                  <span className="ml-2 rounded-full bg-gray-200 px-2 py-0.5 text-[10px] font-bold uppercase text-gray-600">
-                    Demo
-                  </span>
-                )}
-              </span>
-              <span className="block text-xs text-gray-500">
-                {p.courier} · {formatTime(p.created_at)}
-              </span>
-            </span>
-            <StatusBadge status={p.status} />
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <MyParcelSections
+      requested={requested}
+      collecting={collecting}
+    />
   );
 }
 
 export default function Home() {
   return (
     <main className="flex flex-1 flex-col gap-4 py-6">
-      <div className="flex items-center gap-3">
-        <Logo />
-        <h1 className="text-2xl font-bold tracking-tight">TumpangParcel</h1>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <Logo />
+          <h1 className="text-2xl font-bold tracking-tight">TumpangParcel</h1>
+        </div>
+        <NotificationBell />
       </div>
       <p className="text-lg text-gray-600">
         Lazy to collect your parcel? Tumpang a blockmate.
@@ -137,14 +115,15 @@ export default function Home() {
         </Link>
       </div>
 
-      <section>
-        <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-gray-500">
-          My parcels
-        </h2>
-        <Suspense fallback={<p className="text-sm text-gray-500">Loading…</p>}>
-          <MyParcels />
-        </Suspense>
-      </section>
+      <Suspense fallback={<p className="text-sm text-gray-500">Loading…</p>}>
+        <MyParcels />
+      </Suspense>
+
+      <footer className="mt-4 border-t border-gray-200 pt-4 text-center text-sm">
+        <Link href="/help" className="text-teal-700 underline">
+          Need help? Contact us
+        </Link>
+      </footer>
     </main>
   );
 }
