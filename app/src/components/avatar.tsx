@@ -17,7 +17,6 @@ export function Avatar({
 
   useEffect(() => {
     let cancelled = false;
-    let objectUrl: string | null = null;
     (async () => {
       if (!photoPath) return;
       const supabase = createClient();
@@ -28,7 +27,6 @@ export function Avatar({
     })();
     return () => {
       cancelled = true;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [photoPath]);
 

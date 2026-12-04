@@ -39,7 +39,8 @@ export default function NotificationsList() {
   }, []);
 
   useEffect(() => {
-    load();
+    const id = requestAnimationFrame(() => load());
+    return () => cancelAnimationFrame(id);
   }, [load]);
 
   async function markRead(id: string, parcelId: string | null) {

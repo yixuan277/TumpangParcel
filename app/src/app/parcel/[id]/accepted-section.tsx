@@ -7,9 +7,16 @@ import type { Parcel } from "@/lib/types";
 import { OwnerAcceptedActions } from "./owner-accepted-actions";
 import { RunnerAcceptedActions } from "./runner-accepted-actions";
 import { WakilAmbilFullscreen } from "./wakil-ambil-fullscreen";
+import { ReportBlockButton } from "./report-block-button";
+import { Avatar } from "@/components/avatar";
 import { AutoRefresh } from "./auto-refresh";
 
-type Counterpart = { name: string; whatsapp: string; duitnow_qr_path: string | null };
+type Counterpart = {
+  name: string;
+  whatsapp: string;
+  duitnow_qr_path: string | null;
+  photo_path: string | null;
+};
 
 export function AcceptedSection({
   parcel,
@@ -44,14 +51,27 @@ export function AcceptedSection({
       )}
       {counterpart && isOwner && (
         <>
-          <p className="rounded-2xl bg-white p-4 text-base shadow-sm">
-            <span className="font-bold">{counterpart.name}</span> is on it 🏃
+          <p className="flex items-center gap-3 rounded-2xl bg-white p-4 text-base shadow-sm">
+            <Avatar name={counterpart.name} photoPath={counterpart.photo_path} size={48} />
+            <span>
+              <span className="font-bold">{counterpart.name}</span> is on it 🏃
+            </span>
           </p>
           <OwnerAcceptedActions parcelId={parcel.id} runnerName={counterpart.name} />
+          <ReportBlockButton
+            parcelId={parcel.id}
+            reportedId={parcel.runner_id}
+          />
         </>
       )}
       {counterpart && !isOwner && (
         <>
+          <div className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm">
+            <Avatar name={counterpart.name} photoPath={counterpart.photo_path} size={40} />
+            <p className="text-sm text-gray-600">
+              Picking up for <span className="font-bold">{counterpart.name}</span>
+            </p>
+          </div>
           <div className="rounded-2xl border-2 border-teal-700 bg-white p-4 shadow-sm">
             <p className="mb-2 text-xs font-bold uppercase tracking-wide text-teal-700">
               Wakil Ambil — show to Bilik Parcel staff
@@ -80,6 +100,10 @@ export function AcceptedSection({
             parcelId={parcel.id}
             ownerName={counterpart.name}
             ownerWhatsapp={counterpart.whatsapp}
+          />
+          <ReportBlockButton
+            parcelId={parcel.id}
+            reportedId={parcel.owner_id}
           />
         </>
       )}

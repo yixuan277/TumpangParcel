@@ -68,7 +68,14 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
           </div>
           <div className="flex justify-between gap-4">
             <dt className="text-gray-500">Size</dt>
-            <dd className="font-semibold">{p.size}</dd>
+            <dd className="font-semibold">
+              {p.size}
+              {p.weight_kg !== null ? ` · ${p.weight_kg} kg` : ""}
+            </dd>
+          </div>
+          <div className="flex justify-between gap-4">
+            <dt className="text-gray-500">Drop-off kolej</dt>
+            <dd className="font-semibold">{p.kolej}</dd>
           </div>
           <div className="flex justify-between gap-4">
             <dt className="text-gray-500">Drop-off</dt>

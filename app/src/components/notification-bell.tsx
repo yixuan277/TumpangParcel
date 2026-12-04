@@ -10,7 +10,7 @@ import type { Notification } from "@/lib/types";
 /** Notification bell with unread badge; polls every 15 seconds. */
 export function NotificationBell() {
   const [unread, setUnread] = useState(0);
-  const [knownIds, setKnownIds] = useState<Set<string> | null>(null);
+  const knownIdsRef = useRef<Set<string> | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -27,25 +27,28 @@ export function NotificationBell() {
       const unreadItems = items.filter((n) => !n.read_at);
       setUnread(unreadItems.length);
 
-      setKnownIds((prev) => {
-        if (prev === null) return new Set(items.map((n) => n.id));
+      const prev = knownIdsRef.current;
+      if (prev === null) {
+        knownIdsRef.current = new Set(items.map((n) => n.id));
+      } else {
         const fresh = unreadItems.find((n) => !prev.has(n.id));
         if (fresh) {
           setToast(fresh.message);
           if (toastTimer.current) clearTimeout(toastTimer.current);
           toastTimer.current = setTimeout(() => setToast(null), 3500);
         }
-        return new Set(items.map((n) => n.id));
-      });
+        knownIdsRef.current = new Set(items.map((n) => n.id));
+      }
     } catch {
       // silent: the bell is non-critical
     }
   }, []);
 
   useEffect(() => {
-    poll();
+    const first = requestAnimationFrame(() => poll());
     const t = setInterval(poll, 15000);
     return () => {
+      cancelAnimationFrame(first);
       clearInterval(t);
       if (toastTimer.current) clearTimeout(toastTimer.current);
     };
