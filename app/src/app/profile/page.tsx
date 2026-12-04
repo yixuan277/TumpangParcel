@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ProfileForm from "./profile-form";
-import PushSettings from "./push-settings";
 import { TabBar } from "@/components/tab-bar";
 
 async function Gate() {
@@ -16,10 +15,7 @@ async function Gate() {
     .maybeSingle();
   if (!profile) redirect("/onboarding");
   return (
-    <>
-      <ProfileForm />
-      <PushSettings />
-    </>
+    <ProfileForm />
   );
 }
 
