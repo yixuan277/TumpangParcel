@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/browser";
 import { getMyProfile } from "@/lib/profile-client";
 import { compressImage } from "@/lib/image";
 import { normalizePhone } from "@/lib/phone";
+import { unsubscribeForLogout } from "@/lib/use-push";
 import {
   KOLEJ_OPTIONS,
   DEMO_KOLEJ,
@@ -224,6 +225,7 @@ export default function ProfileForm() {
   }
 
   async function logout() {
+    await unsubscribeForLogout();
     const supabase = createClient();
     await supabase.auth.signOut();
     router.replace("/onboarding");
