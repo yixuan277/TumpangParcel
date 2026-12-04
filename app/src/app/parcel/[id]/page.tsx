@@ -118,7 +118,7 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
             </p>
           )}
           <p className="rounded-2xl bg-white p-4 text-gray-600 shadow-sm">
-            Waiting for a blockmate. 🏃
+            Waiting for a blockmate.
           </p>
           <CancelRequestButton parcelId={p.id} />
         </>
@@ -147,7 +147,7 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
       {p.status === "COLLECTED" && isOwner && (
         <p className="rounded-2xl bg-white p-4 text-gray-600 shadow-sm">
           Parcel collected at {formatTime(p.collected_at)}. Your runner is on the way
-          to {p.dropoff_location}. 🏃
+          to {p.dropoff_location}.
         </p>
       )}
 
@@ -168,7 +168,7 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
       {p.status === "DELIVERED" && isRunner && (
         <div className="flex flex-col gap-2">
           <p className="rounded-2xl rounded-2xl bg-pill-green-bg p-4 text-pill-green-text">
-            Delivered! 🎉
+            Delivered!
           </p>
           {p.tip_rm > 0 && !p.tip_paid && (
             <TipReceivedButton parcelId={p.id} tipRm={p.tip_rm} />
@@ -248,7 +248,7 @@ async function OwnerDelivered({
   return (
     <>
       <div className="rounded-2xl bg-amber-50 p-4 shadow-sm">
-        <p className="text-lg font-bold">Delivered! 🎉</p>
+        <p className="text-lg font-bold">Delivered!</p>
         <p className="mt-1 text-base">
           Please tip <span className="font-bold">RM{tipRm}</span> to{" "}
           <span className="font-bold">{runnerName}</span>.

@@ -6,10 +6,10 @@ export function nextStep(p: Parcel, isOwner: boolean): string | null {
   if (p.status === "DELIVERED") {
     if (isOwner)
       return p.tip_paid || p.tip_rm === 0
-        ? "All done. Thanks for tumpang-ing! 🎉"
+        ? "All done. Thanks for tumpang-ing!"
         : "Next: scan your runner's DuitNow QR to tip.";
     return p.tip_paid || p.tip_rm === 0
-      ? "All done. Belanja air next time! 🎉"
+      ? "All done. Belanja air next time!"
       : "Waiting for the owner to tip you.";
   }
   if (p.status === "COLLECTED") {

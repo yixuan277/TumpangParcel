@@ -487,7 +487,7 @@ export default function NewRequestForm() {
             )}
             {tipRm >= 2 && (
               <p className="mt-1 text-xs text-teal-700">
-                Nice — your parcel will get picked up fast. 🏃
+                Nice — your parcel will get picked up fast.
               </p>
             )}
           </div>

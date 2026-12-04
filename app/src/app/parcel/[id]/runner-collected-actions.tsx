@@ -78,7 +78,7 @@ export function RunnerCollectedActions({ parcelId, dropoffLocation }: Props) {
   return (
     <div className="flex flex-col gap-3">
       <p className="rounded-2xl bg-white p-4 text-gray-600 shadow-sm">
-        Collected! 📦 Now deliver it to{" "}
+        Collected! Now deliver it to{" "}
         <span className="font-bold">{dropoffLocation}</span> and snap a photo as proof.
       </p>
 
