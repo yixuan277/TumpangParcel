@@ -73,19 +73,19 @@ begin
        and old.tip_paid = false
        and new.owner_id = old.owner_id
        and new.runner_id is not distinct from old.runner_id
-       and new.kolej is distinct from old.kolej
-       and new.recipient_name is distinct from old.recipient_name
-       and new.courier is distinct from old.courier
-       and new.tracking_last4 is distinct from old.tracking_last4
-       and new.size is distinct from old.size
-       and new.weight_kg is distinct from old.weight_kg
-       and new.dropoff_location is distinct from old.dropoff_location
-       and new.tip_rm is distinct from old.tip_rm
-       and new.status is distinct from old.status
+       and new.kolej is not distinct from old.kolej
+       and new.recipient_name is not distinct from old.recipient_name
+       and new.courier is not distinct from old.courier
+       and new.tracking_last4 is not distinct from old.tracking_last4
+       and new.size is not distinct from old.size
+       and new.weight_kg is not distinct from old.weight_kg
+       and new.dropoff_location is not distinct from old.dropoff_location
+       and new.tip_rm is not distinct from old.tip_rm
+       and new.status is not distinct from old.status
        and new.last_not_found_at is not distinct from old.last_not_found_at
-       and new.is_demo is distinct from old.is_demo
+       and new.is_demo is not distinct from old.is_demo
        and new.dropoff_photo_path is not distinct from old.dropoff_photo_path
-       and new.created_at is distinct from old.created_at
+       and new.created_at is not distinct from old.created_at
        and new.accepted_at is not distinct from old.accepted_at
        and new.collected_at is not distinct from old.collected_at
        and new.delivered_at is not distinct from old.delivered_at then
@@ -98,24 +98,7 @@ begin
 end;
 $$;
 
--- ---------- d) is_blocked ----------
-create or replace function public.is_blocked(a uuid, b uuid)
-returns boolean
-language sql
-security definer
-set search_path = public
-stable
-as $$
-  select exists (
-    select 1 from public.blocks
-    where (blocker_id = a and blocked_id = b)
-       or (blocker_id = b and blocked_id = a)
-  );
-$$;
-
-grant execute on function public.is_blocked(uuid, uuid) to authenticated;
-
--- ---------- e) blocks ----------
+-- ---------- d) blocks table (must exist before is_blocked references it) ----------
 create table if not exists public.blocks (
   blocker_id uuid not null references public.profiles(id) on delete cascade,
   blocked_id uuid not null references public.profiles(id) on delete cascade,
@@ -137,6 +120,23 @@ create policy "blocks: own delete" on public.blocks
   for delete to authenticated using (blocker_id = auth.uid());
 
 grant select, insert, delete on public.blocks to authenticated;
+
+-- ---------- d) is_blocked ----------
+create or replace function public.is_blocked(a uuid, b uuid)
+returns boolean
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select exists (
+    select 1 from public.blocks
+    where (blocker_id = a and blocked_id = b)
+       or (blocker_id = b and blocked_id = a)
+  );
+$$;
+
+grant execute on function public.is_blocked(uuid, uuid) to authenticated;
 
 -- ---------- f) reports ----------
 create table if not exists public.reports (
@@ -209,7 +209,10 @@ drop policy if exists "notifications: update own" on public.notifications;
 create policy "notifications: update own" on public.notifications
   for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
-grant select, update on public.notifications to authenticated;
+-- users may only mark a notification read, never edit its text
+revoke update on public.notifications from authenticated;
+grant select on public.notifications to authenticated;
+grant update (read_at) on public.notifications to authenticated;
 
 -- The trigger runs as the table owner (SECURITY DEFINER) so it bypasses
 -- the missing insert policy; messages never contain phone numbers.
