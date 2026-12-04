@@ -25,7 +25,7 @@ export default function ProfilePage() {
       <Link href="/" className="text-sm text-teal-700 underline">
         ← Back
       </Link>
-      <h1 className="text-2xl font-bold">My profile</h1>
+      <h1 className="font-brand text-2xl">My profile</h1>
       <Suspense fallback={<p className="text-sm text-gray-500">Loading…</p>}>
         <Gate />
       </Suspense>

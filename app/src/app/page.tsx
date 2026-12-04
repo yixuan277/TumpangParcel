@@ -83,7 +83,7 @@ export default function Home() {
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Logo />
-          <h1 className="text-2xl font-bold tracking-tight">TumpangParcel</h1>
+          <h1 className="font-brand text-2xl tracking-tight">TumpangParcel</h1>
         </div>
         <div className="flex items-center gap-1">
           <NotificationBell />
