@@ -22,6 +22,7 @@ export type Profile = {
   block: string;
   whatsapp: string;
   duitnow_qr_path: string | null;
+  photo_path: string | null;
   created_at: string;
 };
 
@@ -34,6 +35,7 @@ export type Parcel = {
   courier: string;
   tracking_last4: string;
   size: "SMALL" | "MEDIUM" | "LARGE";
+  weight_kg: number | null;
   dropoff_location: string;
   tip_rm: number;
   status: "OPEN" | "ACCEPTED" | "COLLECTED" | "DELIVERED" | "CANCELLED";
@@ -45,6 +47,22 @@ export type Parcel = {
   accepted_at: string | null;
   collected_at: string | null;
   delivered_at: string | null;
+};
+
+export type Notification = {
+  id: string;
+  user_id: string;
+  parcel_id: string | null;
+  kind: string;
+  message: string;
+  read_at: string | null;
+  created_at: string;
+};
+
+export type BlockedUser = {
+  blocker_id: string;
+  blocked_id: string;
+  created_at: string;
 };
 
 export const COURIER_OPTIONS = [
@@ -65,7 +83,11 @@ export const TIP_OPTIONS = [
   { value: 1, label: "RM1" },
   { value: 2, label: "RM2" },
   { value: 3, label: "RM3" },
+  { value: -1, label: "Other" },
 ] as const;
+
+export const TIP_MIN_CUSTOM = 4;
+export const TIP_MAX_CUSTOM = 20;
 
 export const STATUS_LABELS: Record<Parcel["status"], string> = {
   OPEN: "Open",

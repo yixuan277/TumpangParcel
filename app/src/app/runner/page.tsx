@@ -36,7 +36,6 @@ async function Board() {
       initialOpen={(open ?? []) as never[]}
       initialActive={(active ?? []) as never[]}
       myUserId={uid}
-      openCount={(open ?? []).length}
     />
   );
 }
