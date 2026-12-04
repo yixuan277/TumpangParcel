@@ -6,6 +6,7 @@ import type { Profile, Parcel } from "@/lib/types";
 import { DEMO_KOLEJ } from "@/lib/types";
 import { Logo } from "@/components/logo";
 import { NotificationBell } from "@/components/notification-bell";
+import { ProfileAvatarLink } from "@/components/profile-avatar-link";
 import { MyParcelSections } from "./my-parcel-sections";
 
 async function getMe(): Promise<{ user: string; profile: Profile } | null> {
@@ -84,7 +85,10 @@ export default function Home() {
           <Logo />
           <h1 className="text-2xl font-bold tracking-tight">TumpangParcel</h1>
         </div>
-        <NotificationBell />
+        <div className="flex items-center gap-1">
+          <NotificationBell />
+          <ProfileAvatarLink />
+        </div>
       </div>
       <p className="text-lg text-gray-600">
         Lazy to collect your parcel? Tumpang a blockmate.
@@ -122,6 +126,10 @@ export default function Home() {
       <footer className="mt-4 border-t border-gray-200 pt-4 text-center text-sm">
         <Link href="/help" className="text-teal-700 underline">
           Need help? Contact us
+        </Link>
+        <span className="mx-2 text-gray-300">·</span>
+        <Link href="/profile" className="text-teal-700 underline">
+          My profile
         </Link>
       </footer>
     </main>
