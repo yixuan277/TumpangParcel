@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
 import { getMyProfile } from "@/lib/profile-client";
-import { DEMO_KOLEJ, type Parcel, type Profile } from "@/lib/types";
+import { DEMO_KOLEJ, KOLEJ_OPTIONS, type Parcel, type Profile } from "@/lib/types";
 
 function waitingMinutes(createdIso: string | null): string {
   if (!createdIso) return "waiting";
@@ -34,41 +34,69 @@ type Props = {
   initialOpen: Parcel[];
   initialActive: Parcel[];
   myUserId: string;
-  openCount: number;
 };
 
 const cardBase =
   "rounded-2xl bg-white p-4 shadow-sm";
 
+type TipFilter = "all" | "free" | "low" | "high";
+
 export default function RunnerBoard({
   initialOpen,
   initialActive,
   myUserId,
-  openCount,
 }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState<Parcel[]>(initialOpen);
   const [active, setActive] = useState<Parcel[]>(initialActive);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [boardKolej, setBoardKolej] = useState<string>("");
   const [sizeFilter, setSizeFilter] = useState<string>("");
+  const [tipFilter, setTipFilter] = useState<TipFilter>("all");
   const [search, setSearch] = useState("");
   const [accepting, setAccepting] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<Parcel | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    getMyProfile().then(setProfile);
+    getMyProfile().then((p) => {
+      setProfile(p);
+      if (p) setBoardKolej(p.kolej);
+    });
   }, []);
+
+  // When the board kolej changes, fetch OPEN parcels for that kolej.
+  useEffect(() => {
+    if (!boardKolej) return;
+    let cancelled = false;
+    (async () => {
+      const supabase = createClient();
+      const { data } = await supabase
+        .from("parcels")
+        .select("*")
+        .eq("status", "OPEN")
+        .eq("kolej", boardKolej)
+        .neq("owner_id", myUserId)
+        .order("created_at", { ascending: true });
+      if (!cancelled) setOpen((data ?? []) as Parcel[]);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [boardKolej, myUserId]);
 
   const refresh = useCallback(async () => {
     const supabase = createClient();
-    const { data: openData } = await supabase
-      .from("parcels")
-      .select("*")
-      .eq("status", "OPEN")
-      .neq("owner_id", myUserId)
-      .order("created_at", { ascending: true });
-    setOpen((openData ?? []) as Parcel[]);
+    if (boardKolej) {
+      const { data: openData } = await supabase
+        .from("parcels")
+        .select("*")
+        .eq("status", "OPEN")
+        .eq("kolej", boardKolej)
+        .neq("owner_id", myUserId)
+        .order("created_at", { ascending: true });
+      setOpen((openData ?? []) as Parcel[]);
+    }
     const { data: activeData } = await supabase
       .from("parcels")
       .select("*")
@@ -76,7 +104,7 @@ export default function RunnerBoard({
       .in("status", ["ACCEPTED", "COLLECTED"])
       .order("accepted_at", { ascending: false });
     setActive((activeData ?? []) as Parcel[]);
-  }, [myUserId]);
+  }, [myUserId, boardKolej]);
 
   // Realtime updates with 10s polling fallback
   useEffect(() => {
@@ -97,6 +125,13 @@ export default function RunnerBoard({
   const filtered = open
     .filter((p) => {
       if (sizeFilter && p.size !== sizeFilter) return false;
+      if (
+        tipFilter === "free" ? p.tip_rm !== 0
+        : tipFilter === "low" ? !(p.tip_rm >= 1 && p.tip_rm <= 2)
+        : tipFilter === "high" ? !(p.tip_rm >= 3)
+        : false
+      )
+        return false;
       if (search && !p.recipient_name.toLowerCase().includes(search.toLowerCase()))
         return false;
       return true;
@@ -148,7 +183,7 @@ export default function RunnerBoard({
       )}
 
       <p className="text-sm font-semibold text-gray-700">
-        {openCount} open request{openCount === 1 ? "" : "s"} in your kolej
+        {open.length} open request{open.length === 1 ? "" : "s"} in your kolej
       </p>
 
       {active.length > 0 && (
@@ -177,9 +212,46 @@ export default function RunnerBoard({
       )}
 
       <div className="flex flex-wrap items-center gap-2">
+        <select
+          value={boardKolej}
+          onChange={(e) => setBoardKolej(e.target.value)}
+          aria-label="Filter by kolej"
+          disabled={!profile || profile.kolej === DEMO_KOLEJ}
+          className="min-h-[36px] max-w-full rounded-full border border-gray-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-teal-700"
+        >
+          {profile?.kolej === DEMO_KOLEJ ? (
+            <option value={DEMO_KOLEJ}>{DEMO_KOLEJ}</option>
+          ) : (
+            KOLEJ_OPTIONS.filter((k) => k !== DEMO_KOLEJ).map((k) => (
+              <option key={k} value={k}>
+                {k}
+              </option>
+            ))
+          )}
+        </select>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
         {["", "SMALL", "MEDIUM", "LARGE"].map((s) => (
           <button key={s || "all"} type="button" onClick={() => setSizeFilter(s)} className={chip(sizeFilter === s)}>
             {s === "" ? "All sizes" : s.charAt(0) + s.slice(1).toLowerCase()}
+          </button>
+        ))}
+        {(
+          [
+            ["all", "All tips"],
+            ["free", "Free"],
+            ["low", "RM1–2"],
+            ["high", "RM3+"],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => setTipFilter(value)}
+            className={chip(tipFilter === value)}
+          >
+            {label}
           </button>
         ))}
         <input
@@ -222,7 +294,11 @@ export default function RunnerBoard({
                     <SizeIcon size={p.size} />
                     <span>waiting {waitingMinutes(p.created_at)}</span>
                   </p>
-                  <p className="text-sm text-gray-600">Drop-off: {p.dropoff_location}</p>
+                  <p className="text-sm text-gray-600">
+                    Drop-off: {p.dropoff_location}
+                    {p.weight_kg !== null ? ` · ${p.weight_kg} kg` : ""}
+                    {p.kolej !== boardKolej ? ` · ${p.kolej}` : ""}
+                  </p>
                   {p.last_not_found_at && (
                     <p className="mt-1 inline-block rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">
                       Not found earlier
