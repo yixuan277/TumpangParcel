@@ -1,7 +1,16 @@
 export const KOLEJ_OPTIONS = [
+  "KTDI – Kolej Tun Dr Ismail",
+  "KC – Kolej Canselor",
+  "KOSASS – Kolej Sultan Alaeddin Suleiman Shah",
+  "KPZ – Kolej Pendeta Za'ba",
   "Kolej 10",
+  "K12 – Kolej Dua Belas",
+  "KTAG – Kolej Tan Sri Aishah Ghani",
+  "K14 – Kolej Empat Belas",
+  "KTMB – Kolej Tan Sri Mustaffa Babjee",
+  "KSR – Kolej Sri Rajang",
+  "KMR – OnePUTRA Residence",
   "Demo Kolej (for judges)",
-  "Other",
 ] as const;
 
 export const DEMO_KOLEJ = "Demo Kolej (for judges)";

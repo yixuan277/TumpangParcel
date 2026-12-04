@@ -10,7 +10,7 @@ import { KOLEJ_OPTIONS } from "@/lib/types";
 export default function OnboardingForm() {
   const router = useRouter();
   const [name, setName] = useState("");
-  const [kolej, setKolej] = useState<string>(KOLEJ_OPTIONS[0]);
+  const [kolej, setKolej] = useState<string>("");
   const [block, setBlock] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -21,6 +21,7 @@ export default function OnboardingForm() {
     e.preventDefault();
     const nextErrors: Record<string, string> = {};
     if (!name.trim()) nextErrors.name = "Please enter your name.";
+    if (!kolej) nextErrors.kolej = "Please select your kolej.";
     if (!block.trim()) nextErrors.block = "Please enter your block (e.g. Blok A).";
     const normalized = normalizeWhatsApp(whatsapp);
     if (!normalized) {
@@ -88,12 +89,16 @@ export default function OnboardingForm() {
           value={kolej}
           onChange={(e) => setKolej(e.target.value)}
         >
+          <option value="" disabled>
+            Select your kolej
+          </option>
           {KOLEJ_OPTIONS.map((k) => (
             <option key={k} value={k}>
               {k}
             </option>
           ))}
         </select>
+        {errors.kolej && <p className="mt-1 text-sm text-red-600">{errors.kolej}</p>}
       </div>
 
       <div>
