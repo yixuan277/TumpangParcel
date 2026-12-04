@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Package as PackageIcon } from "lucide-react";
+import { Package as PackageIcon, Search as SearchIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
@@ -19,10 +19,13 @@ function waitingMinutes(createdIso: string | null): string {
 function SizeIcon({ size }: { size: Parcel["size"] }) {
   const label = { SMALL: "Small", MEDIUM: "Medium", LARGE: "Large" }[size];
   return (
-    <span className="inline-flex items-center gap-1" title={label}>
+    <span
+      className="flex h-[38px] w-[38px] flex-none items-center justify-center rounded-xl bg-teal-tint text-primary"
+      title={label}
+    >
       <PackageIcon
-        size={size === "SMALL" ? 13 : size === "MEDIUM" ? 16 : 19}
-        className="text-gray-500"
+        size={size === "SMALL" ? 14 : size === "MEDIUM" ? 18 : 21}
+        strokeWidth={1.8}
         aria-hidden
       />
       <span className="sr-only">{label} parcel</span>
@@ -37,7 +40,7 @@ type Props = {
 };
 
 const cardBase =
-  "rounded-2xl bg-white p-4 shadow-sm";
+  "card-v3";
 
 type TipFilter = "all" | "free" | "low" | "high";
 
@@ -164,16 +167,14 @@ export default function RunnerBoard({
   }
 
   const chip = (selected: boolean) =>
-    `min-h-[36px] rounded-full border px-3 py-1.5 text-sm font-semibold ${
-      selected
-        ? "border-teal-700 bg-teal-700 text-white"
-        : "border-gray-300 bg-white text-gray-700"
+    `min-h-[36px] whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+      selected ? "bg-primary text-white" : "bg-white text-pill-grey-text"
     }`;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {profile && !profile.duitnow_qr_path && (
-        <p className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-800">
+        <p className="card-v3 p-4 text-sm text-amber-text">
           Add your DuitNow QR in{" "}
           <Link href="/profile" className="font-bold underline">
             your profile
@@ -182,26 +183,20 @@ export default function RunnerBoard({
         </p>
       )}
 
-      <p className="text-sm font-semibold text-gray-700">
-        {open.length} open request{open.length === 1 ? "" : "s"} in your kolej
-      </p>
-
       {active.length > 0 && (
         <section>
-          <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-gray-500">
-            My active pickups
-          </h2>
+          <h2 className="mb-2 text-base font-bold">My active pickups</h2>
           <ul className="flex flex-col gap-2">
             {active.map((p) => (
               <li key={p.id}>
                 <Link
                   href={`/parcel/${p.id}`}
-                  className={`flex items-center justify-between gap-3 ${cardBase}`}
+                  className={`flex items-center justify-between gap-3 ${cardBase} p-4`}
                 >
                   <span className="font-semibold">
                     {p.recipient_name} · ...{p.tracking_last4}
                   </span>
-                  <span className="text-xs font-bold uppercase text-teal-700">
+                  <span className="text-xs font-bold uppercase text-primary">
                     {p.status}
                   </span>
                 </Link>
@@ -211,25 +206,33 @@ export default function RunnerBoard({
         </section>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
-        <select
-          value={boardKolej}
-          onChange={(e) => setBoardKolej(e.target.value)}
-          aria-label="Filter by kolej"
-          disabled={!profile || profile.kolej === DEMO_KOLEJ}
-          className="min-h-[36px] max-w-full rounded-full border border-gray-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-teal-700"
-        >
-          {profile?.kolej === DEMO_KOLEJ ? (
-            <option value={DEMO_KOLEJ}>{DEMO_KOLEJ}</option>
-          ) : (
-            KOLEJ_OPTIONS.filter((k) => k !== DEMO_KOLEJ).map((k) => (
-              <option key={k} value={k}>
-                {k}
-              </option>
-            ))
-          )}
-        </select>
-      </div>
+      <label className="flex h-[46px] items-center gap-2.5 rounded-2xl bg-white px-3.5 text-[13px] text-ink-3 shadow-[0_2px_12px_rgba(15,42,42,0.05)]">
+        <SearchIcon size={18} strokeWidth={1.8} aria-hidden />
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search name…"
+          className="min-h-[44px] flex-1 bg-transparent text-[15px] outline-none"
+        />
+      </label>
+
+      <select
+        value={boardKolej}
+        onChange={(e) => setBoardKolej(e.target.value)}
+        aria-label="Filter by kolej"
+        disabled={!profile || profile.kolej === DEMO_KOLEJ}
+        className="text-xs font-semibold text-ink-2 outline-none"
+      >
+        {profile?.kolej === DEMO_KOLEJ ? (
+          <option value={DEMO_KOLEJ}>{DEMO_KOLEJ}</option>
+        ) : (
+          KOLEJ_OPTIONS.filter((k) => k !== DEMO_KOLEJ).map((k) => (
+            <option key={k} value={k}>
+              {k}
+            </option>
+          ))
+        )}
+      </select>
 
       <div className="flex flex-wrap items-center gap-2">
         {["", "SMALL", "MEDIUM", "LARGE"].map((s) => (
@@ -254,66 +257,91 @@ export default function RunnerBoard({
             {label}
           </button>
         ))}
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search name…"
-          className="min-h-[36px] flex-1 rounded-full border border-gray-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-teal-700"
-        />
       </div>
 
       {error && (
-        <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
+        <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
       )}
+
+      <div className="flex items-center justify-between">
+        <h2 className="text-base font-bold">
+          {filtered.length} waiting near you
+        </h2>
+        <span className="text-xs font-semibold text-ink-2">Highest tip first</span>
+      </div>
 
       {filtered.length === 0 ? (
         <div className={cardBase + " flex flex-col items-center gap-2 py-8 text-center"}>
-          <PackageIcon size={40} className="text-gray-300" aria-hidden />
-          <p className="text-sm text-gray-500">
+          <PackageIcon size={40} className="text-ink-3" aria-hidden />
+          <p className="text-sm text-ink-2">
             No parcels waiting. Check back after lunch!
           </p>
         </div>
       ) : (
         <ul className="flex flex-col gap-3">
           {filtered.map((p) => (
-            <li key={p.id} className={cardBase}>
+            <li key={p.id} className={`${cardBase} p-4`}>
               <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="truncate text-lg font-bold">
-                    {p.recipient_name}
-                    {p.kolej === DEMO_KOLEJ && (
-                      <span className="ml-2 rounded-full bg-gray-200 px-2 py-0.5 align-middle text-[10px] font-bold uppercase text-gray-600">
-                        Demo
-                      </span>
-                    )}
-                  </p>
-                  <p className="text-sm text-gray-600">
-                    {p.courier} · ...{p.tracking_last4}
-                  </p>
-                  <p className="flex items-center gap-1 text-sm text-gray-600">
-                    <SizeIcon size={p.size} />
-                    <span>{waitingMinutes(p.created_at)}</span>
-                  </p>
-                  <p className="text-sm text-gray-600">
-                    Drop-off: {p.dropoff_location}
-                    {p.weight_kg !== null ? ` · ${p.weight_kg} kg` : ""}
-                    {p.kolej !== boardKolej ? ` · ${p.kolej}` : ""}
-                  </p>
-                  {p.last_not_found_at && (
-                    <p className="mt-1 inline-block rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">
-                      Not found earlier
-                    </p>
-                  )}
+                <div className="flex min-w-0 items-center gap-3">
+                  <SizeIcon size={p.size} />
+                  <div className="min-w-0">
+                    <b className="block truncate text-[15px] font-bold">
+                      {p.recipient_name}
+                      {p.kolej === DEMO_KOLEJ && (
+                        <span className="ml-2 rounded-full bg-pill-grey-bg px-2 py-0.5 align-middle text-[10px] font-bold uppercase text-pill-grey-text">
+                          Demo
+                        </span>
+                      )}
+                    </b>
+                    <span className="block text-[11.5px] text-ink-2">
+                      {p.courier} · ...{p.tracking_last4}
+                    </span>
+                  </div>
                 </div>
-                <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-bold text-amber-800">
+                <span
+                  className={`flex-none rounded-xl px-2.5 py-1.5 text-[13px] font-extrabold ${
+                    p.tip_rm > 0
+                      ? "bg-amber-tint text-amber-text"
+                      : "bg-pill-grey-bg text-pill-grey-text"
+                  }`}
+                >
                   {p.tip_rm > 0 ? `RM${p.tip_rm}` : "Free"}
                 </span>
               </div>
+              <div className="mt-2.5 flex gap-3.5 text-[11.5px] text-ink-2">
+                <div>
+                  Size
+                  <b className="block text-[13px] text-ink">
+                    {p.size.charAt(0) + p.size.slice(1).toLowerCase()}
+                    {p.weight_kg !== null ? ` · ${p.weight_kg} kg` : ""}
+                  </b>
+                </div>
+                <div className="min-w-0 flex-1">
+                  Drop-off
+                  <b className="block truncate text-[13px] text-ink">
+                    {p.dropoff_location}
+                  </b>
+                </div>
+                <div className="flex-none">
+                  Waiting
+                  <b className="block text-[13px] text-ink">
+                    {waitingMinutes(p.created_at).replace("waiting ", "")}
+                  </b>
+                </div>
+              </div>
+              {p.last_not_found_at && (
+                <p className="mt-2 inline-block rounded-full bg-amber-tint px-2 py-0.5 text-[11px] font-semibold text-amber-text">
+                  Not found earlier
+                </p>
+              )}
+              {p.kolej !== boardKolej && (
+                <p className="mt-1 text-[11px] text-ink-2">Kolej: {p.kolej}</p>
+              )}
               <button
                 type="button"
                 onClick={() => setConfirming(p)}
                 disabled={accepting === p.id}
-                className="mt-3 min-h-[44px] w-full rounded-full bg-teal-700 text-sm font-bold text-white disabled:opacity-60"
+                className="mt-3.5 min-h-[44px] w-full rounded-[14px] bg-primary text-sm font-bold text-white disabled:opacity-60"
               >
                 {accepting === p.id ? "Accepting…" : "Accept pickup"}
               </button>
