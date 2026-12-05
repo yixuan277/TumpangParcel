@@ -276,8 +276,8 @@ create policy "parcels: read open in my kolej" on public.parcels
     status = 'OPEN'
     and auth.uid() is not null
     and (
-      (kolej = 'Demo Kolej (for judges)') =
-      ((select kolej from profiles where id = auth.uid()) = 'Demo Kolej (for judges)')
+      (kolej = 'Demo Kolej') =
+      ((select kolej from profiles where id = auth.uid()) = 'Demo Kolej')
     )
     and not public.is_blocked(auth.uid(), owner_id)
   );
@@ -296,8 +296,8 @@ as $$
   where id = p_parcel_id
     and status = 'OPEN'
     and owner_id <> auth.uid()
-    and ((kolej = 'Demo Kolej (for judges)') =
-         ((select kolej from profiles where id = auth.uid()) = 'Demo Kolej (for judges)'))
+    and ((kolej = 'Demo Kolej') =
+         ((select kolej from profiles where id = auth.uid()) = 'Demo Kolej'))
     and not public.is_blocked(auth.uid(), owner_id)
   returning *;
 $$;
@@ -316,8 +316,8 @@ create policy "parcels: runner transitions" on public.parcels
       and auth.uid() is not null
       and owner_id <> auth.uid()
       and (
-        (kolej = 'Demo Kolej (for judges)') =
-        ((select kolej from profiles where id = auth.uid()) = 'Demo Kolej (for judges)')
+        (kolej = 'Demo Kolej') =
+        ((select kolej from profiles where id = auth.uid()) = 'Demo Kolej')
       )
       and not public.is_blocked(auth.uid(), owner_id)
     )
@@ -355,10 +355,10 @@ begin
   if v_kolej is null then
     return new; -- server-side inserts (none today) bypass auth.uid()
   end if;
-  if (new.kolej = 'Demo Kolej (for judges)') and v_kolej <> 'Demo Kolej (for judges)' then
+  if (new.kolej = 'Demo Kolej') and v_kolej <> 'Demo Kolej' then
     return null;
   end if;
-  if (new.kolej <> 'Demo Kolej (for judges)') and v_kolej = 'Demo Kolej (for judges)' then
+  if (new.kolej <> 'Demo Kolej') and v_kolej = 'Demo Kolej' then
     return null;
   end if;
   return new;

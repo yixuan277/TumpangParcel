@@ -33,7 +33,7 @@ set search_path = public
 as $$
   select count(*)::bigint
   from parcels
-  where kolej <> 'Demo Kolej (for judges)'
+  where kolej <> 'Demo Kolej'
     and status <> 'CANCELLED';
 $$;
 

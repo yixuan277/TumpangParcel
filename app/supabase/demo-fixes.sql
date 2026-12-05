@@ -20,10 +20,10 @@ create policy "parcels: read open in my kolej" on public.parcels
     status = 'OPEN'
     and auth.uid() is not null
     and (
-      kolej <> 'Demo Kolej (for judges)'
+      kolej <> 'Demo Kolej'
       or (
-        kolej = 'Demo Kolej (for judges)'
-        and (select kolej from profiles where id = auth.uid()) = 'Demo Kolej (for judges)'
+        kolej = 'Demo Kolej'
+        and (select kolej from profiles where id = auth.uid()) = 'Demo Kolej'
       )
     )
     and not public.is_blocked(auth.uid(), owner_id)
@@ -46,14 +46,14 @@ declare
   v_count integer;
 begin
   select kolej into v_me_kolej from profiles where id = auth.uid();
-  if v_me_kolej is null or v_me_kolej <> 'Demo Kolej (for judges)' then
+  if v_me_kolej is null or v_me_kolej <> 'Demo Kolej' then
     return;
   end if;
 
   -- the oldest other demo profile "owns" the sample parcels
   select id into v_bot
   from profiles
-  where kolej = 'Demo Kolej (for judges)' and id <> auth.uid()
+  where kolej = 'Demo Kolej' and id <> auth.uid()
   order by created_at asc, id asc
   limit 1;
   if v_bot is null then
@@ -62,7 +62,7 @@ begin
 
   select count(*) into v_count
   from parcels
-  where kolej = 'Demo Kolej (for judges)'
+  where kolej = 'Demo Kolej'
     and owner_id = v_bot
     and status = 'OPEN';
 
@@ -73,48 +73,48 @@ begin
   -- fixed sample list; skip names that already have an OPEN parcel from v_bot
   if v_count < 4 and not exists (
     select 1 from parcels
-    where kolej = 'Demo Kolej (for judges)' and owner_id = v_bot
+    where kolej = 'Demo Kolej' and owner_id = v_bot
       and status = 'OPEN' and recipient_name = 'Aina Sofea'
   ) then
     insert into parcels (owner_id, kolej, recipient_name, courier, tracking_last4,
                          size, dropoff_location, tip_rm, status, is_demo)
-    values (v_bot, 'Demo Kolej (for judges)', 'Aina Sofea', 'Shopee Express', '8K2M',
+    values (v_bot, 'Demo Kolej', 'Aina Sofea', 'Shopee Express', '8K2M',
             'MEDIUM', 'Blok A lobby', 2, 'OPEN', true);
     v_count := v_count + 1;
   end if;
 
   if v_count < 4 and not exists (
     select 1 from parcels
-    where kolej = 'Demo Kolej (for judges)' and owner_id = v_bot
+    where kolej = 'Demo Kolej' and owner_id = v_bot
       and status = 'OPEN' and recipient_name = 'Hakim Rosli'
   ) then
     insert into parcels (owner_id, kolej, recipient_name, courier, tracking_last4,
                          size, dropoff_location, tip_rm, status, is_demo)
-    values (v_bot, 'Demo Kolej (for judges)', 'Hakim Rosli', 'J&T', '4F7Q',
+    values (v_bot, 'Demo Kolej', 'Hakim Rosli', 'J&T', '4F7Q',
             'SMALL', 'Blok C, level 2', 1, 'OPEN', true);
     v_count := v_count + 1;
   end if;
 
   if v_count < 4 and not exists (
     select 1 from parcels
-    where kolej = 'Demo Kolej (for judges)' and owner_id = v_bot
+    where kolej = 'Demo Kolej' and owner_id = v_bot
       and status = 'OPEN' and recipient_name = 'Mei Ling'
   ) then
     insert into parcels (owner_id, kolej, recipient_name, courier, tracking_last4,
                          size, dropoff_location, tip_rm, status, is_demo)
-    values (v_bot, 'Demo Kolej (for judges)', 'Mei Ling', 'Lazada/LEX', '2B9X',
+    values (v_bot, 'Demo Kolej', 'Mei Ling', 'Lazada/LEX', '2B9X',
             'LARGE', 'Blok B lobby', 3, 'OPEN', true);
     v_count := v_count + 1;
   end if;
 
   if v_count < 4 and not exists (
     select 1 from parcels
-    where kolej = 'Demo Kolej (for judges)' and owner_id = v_bot
+    where kolej = 'Demo Kolej' and owner_id = v_bot
       and status = 'OPEN' and recipient_name = 'Priya Nair'
   ) then
     insert into parcels (owner_id, kolej, recipient_name, courier, tracking_last4,
                          size, dropoff_location, tip_rm, status, is_demo)
-    values (v_bot, 'Demo Kolej (for judges)', 'Priya Nair', 'PosLaju', '6T1W',
+    values (v_bot, 'Demo Kolej', 'Priya Nair', 'PosLaju', '6T1W',
             'SMALL', 'Blok D lobby', 1.5, 'OPEN', true);
     v_count := v_count + 1;
   end if;
