@@ -57,7 +57,8 @@ function stripFences(text: string): string {
 function buildPrompt(): string {
   return (
     'Extract from this courier delivery screenshot. Return ONLY JSON: ' +
-    '{"courier": string|null, "tracking_last4": string|null, "recipient_name": string|null, "size_guess": "SMALL"|"MEDIUM"|"LARGE"|null}. ' +
+    '{"courier": string|null, "tracking_number": string|null, "recipient_name": string|null, "size_guess": "SMALL"|"MEDIUM"|"LARGE"|null}. ' +
+    "tracking_number is the FULL tracking number exactly as shown. " +
     "courier must be exactly one of: Shopee Express, SPX, J&T, Lazada/LEX, PosLaju, Ninja Van, DHL, Other, or null. " +
     "Use null for anything not clearly visible. Do not guess. The text may mix Malay and English."
   );
@@ -193,7 +194,7 @@ export async function POST(request: Request) {
     const obj = parsed as Record<string, unknown>;
     const data: ParseResult = {
       courier: mapCourier(obj.courier),
-      tracking_last4: last4(obj.tracking_last4),
+      tracking_last4: last4(obj.tracking_number ?? obj.tracking_last4),
       recipient_name:
         typeof obj.recipient_name === "string" && obj.recipient_name.trim()
           ? obj.recipient_name.trim()
