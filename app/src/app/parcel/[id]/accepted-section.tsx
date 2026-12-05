@@ -50,7 +50,7 @@ export function AcceptedSection({
       )}
       {counterpart && isOwner && (
         <>
-          <OwnerAcceptedActions parcelId={parcel.id} runnerName={counterpart.name} />
+          <OwnerAcceptedActions parcelId={parcel.id} />
         </>
       )}
       {counterpart && !isOwner && (
