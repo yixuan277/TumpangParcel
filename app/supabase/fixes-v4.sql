@@ -39,7 +39,7 @@ set search_path = public
 as $$
 begin
   -- demo kolej is exempt (refill_demo_parcels inserts several at once)
-  if new.kolej = 'Demo Kolej (for judges)' then
+  if new.kolej = 'Demo Kolej' then
     return new;
   end if;
 

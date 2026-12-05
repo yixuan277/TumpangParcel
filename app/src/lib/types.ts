@@ -10,10 +10,10 @@ export const KOLEJ_OPTIONS = [
   "KTMB – Kolej Tan Sri Mustaffa Babjee",
   "KSR – Kolej Sri Rajang",
   "KMR – OnePUTRA Residence",
-  "Demo Kolej (for judges)",
+  "Demo Kolej",
 ] as const;
 
-export const DEMO_KOLEJ = "Demo Kolej (for judges)";
+export const DEMO_KOLEJ = "Demo Kolej";
 
 export type Profile = {
   id: string;

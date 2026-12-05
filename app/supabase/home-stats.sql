@@ -7,11 +7,11 @@ security definer
 set search_path = public
 as $$
   select
-    (select count(*) from parcels where status = 'DELIVERED' and kolej <> 'Demo Kolej (for judges)'),
-    (select count(*) from parcels where status = 'OPEN' and kolej <> 'Demo Kolej (for judges)'),
+    (select count(*) from parcels where status = 'DELIVERED' and kolej <> 'Demo Kolej'),
+    (select count(*) from parcels where status = 'OPEN' and kolej <> 'Demo Kolej'),
     (select count(distinct runner_id) from parcels
      where status = 'DELIVERED' and runner_id is not null
-       and kolej <> 'Demo Kolej (for judges)');
+       and kolej <> 'Demo Kolej');
 $$;
 
 grant execute on function public.home_stats() to authenticated;
