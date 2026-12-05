@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Package as PackageIcon, Search as SearchIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -62,12 +62,27 @@ export default function RunnerBoard({
   const [confirming, setConfirming] = useState<Parcel | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const isDemoUser = profile?.kolej === DEMO_KOLEJ;
+
   useEffect(() => {
     getMyProfile().then((p) => {
       setProfile(p);
       if (p) setBoardKolej(p.kolej);
     });
   }, []);
+
+  // Keep the demo board stocked with sample parcels (demo users only,
+  // once per visit; errors ignored). The refilled ref guards double calls.
+  const refilledRef = useRef(false);
+  useEffect(() => {
+    if (!profile || profile.kolej !== DEMO_KOLEJ) return;
+    if (refilledRef.current) return;
+    refilledRef.current = true;
+    const supabase = createClient();
+    supabase.rpc("refill_demo_parcels").then(({ error: rpcError }) => {
+      if (!rpcError) router.refresh();
+    });
+  }, [profile, router]);
 
   // When the board kolej changes, fetch OPEN parcels for that kolej.
   useEffect(() => {
@@ -221,11 +236,18 @@ export default function RunnerBoard({
         value={boardKolej}
         onChange={(e) => setBoardKolej(e.target.value)}
         aria-label="Filter by kolej"
-        disabled={!profile || profile.kolej === DEMO_KOLEJ}
+        disabled={!profile}
         className="text-xs font-semibold text-ink-2 outline-none"
       >
         {profile?.kolej === DEMO_KOLEJ ? (
-          <option value={DEMO_KOLEJ}>{DEMO_KOLEJ}</option>
+          <>
+            <option value={DEMO_KOLEJ}>{DEMO_KOLEJ}</option>
+            {KOLEJ_OPTIONS.filter((k) => k !== DEMO_KOLEJ).map((k) => (
+              <option key={k} value={k}>
+                {k}
+              </option>
+            ))}
+          </>
         ) : (
           KOLEJ_OPTIONS.filter((k) => k !== DEMO_KOLEJ).map((k) => (
             <option key={k} value={k}>
@@ -234,6 +256,13 @@ export default function RunnerBoard({
           ))
         )}
       </select>
+
+      {isDemoUser && boardKolej !== DEMO_KOLEJ && (
+        <p className="card-v3 p-3 text-xs font-semibold text-amber-text">
+          View only — you&apos;re in demo mode, so you can see real requests but not
+          accept them.
+        </p>
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         {["", "SMALL", "MEDIUM", "LARGE"].map((s) => (
@@ -338,14 +367,24 @@ export default function RunnerBoard({
               {p.kolej !== boardKolej && (
                 <p className="mt-1 text-[11px] text-ink-2">Kolej: {p.kolej}</p>
               )}
-              <button
-                type="button"
-                onClick={() => setConfirming(p)}
-                disabled={accepting === p.id}
-                className="mt-3.5 min-h-[44px] w-full rounded-[14px] bg-primary text-sm font-bold text-white disabled:opacity-60"
-              >
-                {accepting === p.id ? "Accepting…" : "Accept pickup"}
-              </button>
+              {isDemoUser && boardKolej !== DEMO_KOLEJ ? (
+                <button
+                  type="button"
+                  disabled
+                  className="mt-3.5 min-h-[44px] w-full rounded-[14px] bg-pill-grey-bg text-sm font-bold text-pill-grey-text opacity-70"
+                >
+                  View only
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirming(p)}
+                  disabled={accepting === p.id}
+                  className="mt-3.5 min-h-[44px] w-full rounded-[14px] bg-primary text-sm font-bold text-white disabled:opacity-60"
+                >
+                  {accepting === p.id ? "Accepting…" : "Accept pickup"}
+                </button>
+              )}
             </li>
           ))}
         </ul>

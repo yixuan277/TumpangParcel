@@ -12,13 +12,9 @@ function isRecent(p: Parcel, tab: "recent" | "past"): boolean {
     p.status === "OPEN" ||
     p.status === "ACCEPTED" ||
     p.status === "COLLECTED" ||
-    (p.status === "DELIVERED" &&
-      Boolean(
-        p.delivered_at &&
-          Date.now() - new Date(p.delivered_at).getTime() < 24 * 60 * 60 * 1000,
-      ));
+    (p.status === "DELIVERED" && p.tip_rm > 0 && !p.tip_paid); // tip still owed
   if (tab === "recent") return active;
-  return !active; // older DELIVERED and CANCELLED
+  return !active; // DELIVERED with tip received or no tip, CANCELLED
 }
 
 function ParcelList({ parcels, emptyText }: { parcels: Parcel[]; emptyText: string }) {

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { MapPin, Package, Footprints } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile, Parcel } from "@/lib/types";
-import { DEMO_KOLEJ } from "@/lib/types";
 import { NotificationBell } from "@/components/notification-bell";
 import { ProfileAvatarLink } from "@/components/profile-avatar-link";
 import { TabBar } from "@/components/tab-bar";
@@ -76,7 +75,6 @@ async function Hero() {
 async function Stats() {
   const me = await getMe();
   if (!me) redirect("/onboarding");
-  if (me.profile.kolej === DEMO_KOLEJ) return null;
 
   const supabase = await createClient();
   const { data } = await supabase.rpc("home_stats");
