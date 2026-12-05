@@ -92,6 +92,10 @@ export default function NewRequestForm() {
   async function handleScreenshot(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    await processScreenshot(file);
+  }
+
+  async function processScreenshot(file: File | Blob) {
     setParsing(true);
     setParseNote(null);
     setAiFilled({});
@@ -145,6 +149,17 @@ export default function NewRequestForm() {
     } finally {
       setParsing(false);
       if (fileRef.current) fileRef.current.value = "";
+    }
+  }
+
+  async function trySampleScreenshot() {
+    try {
+      const res = await fetch("/demo/sample-parcel.png");
+      if (!res.ok) return;
+      const blob = await res.blob();
+      await processScreenshot(blob);
+    } catch {
+      setParseNote("Couldn't read it, please fill in manually.");
     }
   }
 
@@ -240,6 +255,16 @@ export default function NewRequestForm() {
         >
           {parsing ? "Reading screenshot…" : screenshot ? "Choose another image" : "Upload screenshot"}
         </label>
+        {profileLoaded?.kolej === DEMO_KOLEJ && (
+          <button
+            type="button"
+            onClick={trySampleScreenshot}
+            disabled={parsing}
+            className="mt-2 min-h-[44px] w-full text-sm font-semibold text-teal-700 underline disabled:opacity-60"
+          >
+            Try a sample screenshot
+          </button>
+        )}
         {screenshot && thumbnailUrl && (
           // eslint-disable-next-line @next/next/no-img-element
           <img

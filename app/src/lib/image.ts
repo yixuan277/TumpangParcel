@@ -2,7 +2,7 @@
  * Compress an image client-side: scale down to maxDim on the long edge and
  * re-encode as JPEG. Keeps phone photos small enough for Storage uploads.
  */
-export async function compressImage(file: File, maxDim = 1280): Promise<Blob> {
+export async function compressImage(file: File | Blob, maxDim = 1280): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
   const width = Math.round(bitmap.width * scale);

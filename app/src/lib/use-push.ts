@@ -179,16 +179,22 @@ export function usePush() {
  * account's notifications. Never throws.
  */
 export async function unsubscribeForLogout(): Promise<void> {
-  try {
+  const cleanup = (async () => {
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
-    const reg = await navigator.serviceWorker.ready;
+    // getRegistration resolves to null when no worker is registered yet;
+    // awaiting serviceWorker.ready would hang forever in that case.
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) return;
     const sub = await reg.pushManager.getSubscription();
     if (!sub) return;
     const endpoint = sub.endpoint;
     const supabase = createClient();
     await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint);
     await sub.unsubscribe();
-  } catch {
-    // best effort — sign out proceeds regardless
-  }
+  })();
+  // Never let push cleanup block logout for more than 3 seconds.
+  await Promise.race([
+    cleanup.catch(() => {}),
+    new Promise<void>((resolve) => setTimeout(resolve, 3000)),
+  ]);
 }

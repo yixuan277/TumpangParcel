@@ -224,11 +224,31 @@ export default function ProfileForm() {
     }
   }
 
+  const [loggingOut, setLoggingOut] = useState(false);
+
   async function logout() {
-    await unsubscribeForLogout();
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.replace("/onboarding");
+    setLoggingOut(true);
+    try {
+      const supabase = createClient();
+      const { data: userData } = await supabase.auth.getUser();
+      const isAnonymous = !userData.user?.email;
+      if (
+        isAnonymous &&
+        !window.confirm(
+          "You haven't saved this account with an email. If you log out, you can't get back into it. Log out anyway?",
+        )
+      ) {
+        setLoggingOut(false);
+        return;
+      }
+      await unsubscribeForLogout();
+      await supabase.auth.signOut();
+    } catch {
+      // logout must continue even if push cleanup or signOut fails
+    } finally {
+      router.replace("/onboarding");
+      router.refresh();
+    }
   }
 
   async function unblock(blockedId: string) {
@@ -249,9 +269,7 @@ export default function ProfileForm() {
     return <p className="text-sm text-gray-500">Loading…</p>;
   }
 
-  const kolejOptions = profile.kolej === DEMO_KOLEJ
-    ? [DEMO_KOLEJ]
-    : KOLEJ_OPTIONS.filter((k) => k !== DEMO_KOLEJ);
+  const kolejOptions = KOLEJ_OPTIONS as readonly string[];
 
   return (
     <div className="flex flex-col gap-4">
@@ -311,6 +329,12 @@ export default function ProfileForm() {
                   </option>
                 ))}
               </select>
+              {kolej === DEMO_KOLEJ && (
+                <p className="mt-1 text-xs text-gray-500">
+                  Demo mode: you practise with sample parcels. Pick your real kolej
+                  anytime to use it for real.
+                </p>
+              )}
             </div>
             <div>
               <label htmlFor="edit-block" className="mb-1 block text-sm font-semibold">
@@ -497,7 +521,7 @@ export default function ProfileForm() {
         onClick={logout}
         className="min-h-[52px] w-full rounded-full border border-red-600 bg-white text-base font-bold text-red-600"
       >
-        Log out
+        {loggingOut ? "Logging out…" : "Log out"}
       </button>
     </div>
   );
