@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
+import { errorMessage } from "@/lib/errors";
 
 export function CancelRequestButton({ parcelId }: { parcelId: string }) {
   const router = useRouter();
@@ -23,7 +24,7 @@ export function CancelRequestButton({ parcelId }: { parcelId: string }) {
       router.refresh();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not cancel. Please try again.",
+        errorMessage(err, "Could not cancel. Please try again."),
       );
       setCancelling(false);
     }

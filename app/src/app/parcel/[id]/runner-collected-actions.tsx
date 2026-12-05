@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/browser";
 import { compressImage } from "@/lib/image";
 import { toWaNumber } from "@/lib/phone";
 import { StickyBar } from "./sticky-bar";
+import { errorMessage } from "@/lib/errors";
 
 type Props = {
   parcelId: string;
@@ -46,7 +47,7 @@ export function RunnerCollectedActions({
       });
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Upload failed. Please try again.",
+        errorMessage(err, "Upload failed. Please try again."),
       );
     } finally {
       setUploading(false);
@@ -73,7 +74,7 @@ export function RunnerCollectedActions({
       router.refresh();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not deliver. Please try again.",
+        errorMessage(err, "Could not deliver. Please try again."),
       );
       setDelivering(false);
     }

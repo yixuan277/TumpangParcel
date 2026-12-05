@@ -17,9 +17,10 @@ import {
 import { Avatar } from "@/components/avatar";
 import { SavedToast, useSavedToast } from "@/components/toast";
 import PhotoCropModal from "./photo-crop-modal";
+import { errorMessage } from "@/lib/errors";
 
 function friendlyUploadError(err: unknown): string {
-  const message = err instanceof Error ? err.message : String(err);
+  const message = errorMessage(err, "");
   if (/row-level security/i.test(message))
     return "Couldn't save the photo. Please try again.";
   return "Upload failed. Please try again.";
@@ -201,7 +202,7 @@ export default function ProfileForm() {
       router.refresh();
     } catch (err) {
       setProfileError(
-        err instanceof Error ? err.message : "Could not save. Please try again.",
+        errorMessage(err, "Could not save. Please try again."),
       );
     } finally {
       setSavingProfile(false);
@@ -256,7 +257,7 @@ export default function ProfileForm() {
       setConfirmPassword("");
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : "Could not save. Please try again.";
+        errorMessage(err, "Could not save. Please try again.");
       setAccountError(
         /already registered|already been registered/i.test(message)
           ? "This email is already registered. Try logging in with it instead."

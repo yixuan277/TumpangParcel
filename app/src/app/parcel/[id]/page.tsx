@@ -30,6 +30,9 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
 
   if (!parcel) notFound();
   const p = parcel as Parcel;
+  // Changes whenever the parcel state changes: remounts client action
+  // components so their internal "working" state can never go stale.
+  const stateKey = `${p.status}-${p.accepted_at ?? ""}-${p.runner_id ?? ""}`;
   const isOwner = p.owner_id === userData.user.id;
   const isRunner = p.runner_id === userData.user.id;
 
@@ -102,11 +105,15 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
         </dl>
       </div>
 
-      {p.last_not_found_at && isOwner && p.status !== "OPEN" && (
-        <p className="rounded-2xl rounded-2xl bg-amber-tint p-4 text-sm text-amber-text">
-          A runner checked at {formatTime(p.last_not_found_at)}: not on the shelf yet.
-        </p>
-      )}
+
+      {p.last_not_found_at &&
+        isOwner &&
+        (p.status === "OPEN" || p.status === "ACCEPTED") && (
+          <p className="rounded-2xl rounded-2xl bg-amber-tint p-4 text-sm text-amber-text">
+            A runner checked at {formatTime(p.last_not_found_at)}: not on the shelf
+            yet.
+          </p>
+        )}
 
       <NextStepBanner parcel={p} isOwner={isOwner} />
 
@@ -126,7 +133,7 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
           <p className="rounded-2xl bg-white p-4 text-gray-600 shadow-sm">
             Waiting for a blockmate.
           </p>
-          <CancelRequestButton parcelId={p.id} />
+          <CancelRequestButton key={stateKey} parcelId={p.id} />
         </>
       )}
 
@@ -138,6 +145,7 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
 
       {p.status === "ACCEPTED" && (
         <AcceptedSection
+          key={stateKey}
           parcel={p}
           isOwner={isOwner}
           myName={myProfile?.name ?? ""}
@@ -147,6 +155,7 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
       {/* Runner COLLECTED: upload photo and mark delivered. */}
       {p.status === "COLLECTED" && isRunner && (
         <RunnerCollectedActions
+          key={stateKey}
           parcelId={p.id}
           dropoffLocation={p.dropoff_location}
           ownerWhatsapp={(await counterpartWhatsapp(supabase, p.id)) ?? ""}
@@ -181,7 +190,7 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
             Delivered!
           </p>
           {p.tip_rm > 0 && !p.tip_paid && (
-            <TipReceivedButton parcelId={p.id} tipRm={p.tip_rm} />
+            <TipReceivedButton key={stateKey} parcelId={p.id} tipRm={p.tip_rm} />
           )}
           {p.tip_paid && (
             <p className="text-center text-sm font-semibold text-green-700">
@@ -277,9 +286,9 @@ async function OwnerDelivered({
             </>
           ) : (
             <>
-              Delivered! Your parcel was free of charge — if you&apos;d like, scan
-              the QR to belanja <span className="font-bold">{runnerName}</span> air
-              🥤
+              {qrUrl
+                ? "Your parcel was free of charge — if you'd like, scan the QR to belanja air 🥤"
+                : `Your parcel was free of charge — belanja ${runnerName} air next time 🥤`}
             </>
           )}
         </p>
@@ -301,9 +310,11 @@ async function OwnerDelivered({
             </a>
           </>
         ) : (
-          <p className="mt-3 text-sm text-amber-800">
-            The runner hasn&apos;t added a DuitNow QR yet — pay them another way.
-          </p>
+          tipRm > 0 && (
+            <p className="mt-3 text-sm text-amber-800">
+              The runner hasn&apos;t added a DuitNow QR yet — pay them another way.
+            </p>
+          )
         )}
         {tipPaid && (
           <p className="mt-3 text-center text-sm font-bold text-green-700">

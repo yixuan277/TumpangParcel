@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
+import { errorMessage } from "@/lib/errors";
 
 export function OwnerAcceptedActions({
   parcelId,
@@ -27,7 +28,7 @@ export function OwnerAcceptedActions({
       router.refresh();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not re-open. Please try again.",
+        errorMessage(err, "Could not re-open. Please try again."),
       );
       setWorking(false);
     }
