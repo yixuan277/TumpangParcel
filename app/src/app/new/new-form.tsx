@@ -56,13 +56,30 @@ export default function NewRequestForm() {
 
   // Default the drop-off kolej to the user's own (loaded once).
   const [profileLoaded, setProfileLoaded] = useState<Profile | null>(null);
+  const [activeRequest, setActiveRequest] = useState<Parcel | null>(null);
+  const [checkedActive, setCheckedActive] = useState(false);
   useEffect(() => {
     let cancelled = false;
-    getMyProfile().then((p) => {
-      if (cancelled || !p) return;
-      setProfileLoaded(p);
-      setDropoffKolej(p.kolej);
-    });
+    (async () => {
+      const p = await getMyProfile();
+      if (cancelled) return;
+      if (p) {
+        setProfileLoaded(p);
+        setDropoffKolej(p.kolej);
+        if (p.kolej !== DEMO_KOLEJ) {
+          const supabase = createClient();
+          const { data } = await supabase
+            .from("parcels")
+            .select("*")
+            .eq("owner_id", p.id)
+            .in("status", ["OPEN", "ACCEPTED", "COLLECTED"])
+            .order("created_at", { ascending: false })
+            .limit(1);
+          if (!cancelled) setActiveRequest(((data ?? [])[0] as Parcel) ?? null);
+        }
+      }
+      if (!cancelled) setCheckedActive(true);
+    })();
     return () => {
       cancelled = true;
     };
@@ -231,6 +248,28 @@ export default function NewRequestForm() {
     }
   }
 
+  if (checkedActive && activeRequest) {
+    return (
+      <div className="card-v3 p-5">
+        <p className="text-base">
+          You already have an active request. You can post a new one after
+          it&apos;s delivered.
+        </p>
+        <Link
+          href={`/parcel/${activeRequest.id}`}
+          className="mt-4 flex min-h-[52px] items-center justify-center rounded-full bg-teal-700 text-base font-bold text-white"
+        >
+          View my request
+        </Link>
+        <p className="mt-3 text-center text-xs">
+          <Link href="/" className="text-teal-700 underline">
+            Back to home
+          </Link>
+        </p>
+      </div>
+    );
+  }
+
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
       <div className="card-v3 p-4">
@@ -273,6 +312,10 @@ export default function NewRequestForm() {
             className="mt-3 max-h-48 w-full rounded-xl object-contain"
           />
         )}
+        <p className="mt-2 text-xs text-gray-500">
+          AI won&apos;t prefill your form if the picture is too blurry or missing
+          details.
+        </p>
         {parsing && <p className="mt-2 text-sm text-gray-500">Reading screenshot…</p>}
         {parseNote && (
           <p className={`mt-2 text-sm ${parseNote.startsWith("Filled by AI") ? "text-teal-700" : "text-amber-700"}`}>

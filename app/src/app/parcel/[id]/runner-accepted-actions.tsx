@@ -76,7 +76,7 @@ export function RunnerAcceptedActions({
         disabled={working !== null}
         className="min-h-[44px] w-full rounded-full border border-gray-300 bg-white text-sm font-bold text-gray-700 disabled:opacity-60"
       >
-        {working === "release" ? "Releasing…" : "Release"}
+        {working === "release" ? "Cancelling…" : "Cancel pickup"}
       </button>
     </>
   );

@@ -146,7 +146,11 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
 
       {/* Runner COLLECTED: upload photo and mark delivered. */}
       {p.status === "COLLECTED" && isRunner && (
-        <RunnerCollectedActions parcelId={p.id} dropoffLocation={p.dropoff_location} />
+        <RunnerCollectedActions
+          parcelId={p.id}
+          dropoffLocation={p.dropoff_location}
+          ownerWhatsapp={(await counterpartWhatsapp(supabase, p.id)) ?? ""}
+        />
       )}
 
       {/* Owner COLLECTED: waiting for delivery. */}
@@ -206,6 +210,16 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
   );
 }
 
+async function counterpartWhatsapp(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  parcelId: string,
+): Promise<string | null> {
+  const { data } = await supabase.rpc("get_counterpart", {
+    p_parcel_id: parcelId,
+  });
+  return data?.[0]?.whatsapp ?? null;
+}
+
 async function counterpartName(
   supabase: Awaited<ReturnType<typeof createClient>>,
   parcelId: string,
@@ -256,8 +270,18 @@ async function OwnerDelivered({
       <div className="rounded-2xl bg-amber-50 p-4 shadow-sm">
         <p className="text-lg font-bold">Delivered!</p>
         <p className="mt-1 text-base">
-          Please tip <span className="font-bold">{formatTip(tipRm)}</span> to{" "}
-          <span className="font-bold">{runnerName}</span>.
+          {tipRm > 0 ? (
+            <>
+              Please tip <span className="font-bold">{formatTip(tipRm)}</span> to{" "}
+              <span className="font-bold">{runnerName}</span>.
+            </>
+          ) : (
+            <>
+              Delivered! Your parcel was free of charge — if you&apos;d like, scan
+              the QR to belanja <span className="font-bold">{runnerName}</span> air
+              🥤
+            </>
+          )}
         </p>
         {qrUrl ? (
           <>
@@ -304,19 +328,36 @@ async function OwnerDelivered({
 
 export default function ParcelPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ from?: string }>;
 }) {
   return (
     <main className="flex flex-1 flex-col gap-4 py-6 pb-28">
-      <Link href="/" className="text-sm text-teal-700 underline">
-        ← Back
-      </Link>
+      <Suspense fallback={null}>
+        <BackLink searchParams={searchParams} />
+      </Suspense>
       <h1 className="text-2xl font-bold">Parcel</h1>
       <Suspense fallback={<p className="text-sm text-gray-500">Loading…</p>}>
         <ParcelContent params={params} />
       </Suspense>
       <ParcelToast />
     </main>
+  );
+}
+
+async function BackLink({
+  searchParams,
+}: {
+  searchParams: Promise<{ from?: string }>;
+}) {
+  const { from } = await searchParams;
+  const backHref =
+    from === "alerts" ? "/notifications" : from === "board" ? "/runner" : "/";
+  return (
+    <Link href={backHref} className="text-sm text-teal-700 underline">
+      ← Back
+    </Link>
   );
 }

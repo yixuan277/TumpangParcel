@@ -4,14 +4,20 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
 import { compressImage } from "@/lib/image";
+import { toWaNumber } from "@/lib/phone";
 import { StickyBar } from "./sticky-bar";
 
 type Props = {
   parcelId: string;
   dropoffLocation: string;
+  ownerWhatsapp: string;
 };
 
-export function RunnerCollectedActions({ parcelId, dropoffLocation }: Props) {
+export function RunnerCollectedActions({
+  parcelId,
+  dropoffLocation,
+  ownerWhatsapp,
+}: Props) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [photoPath, setPhotoPath] = useState<string | null>(null);
@@ -108,7 +114,7 @@ export function RunnerCollectedActions({ parcelId, dropoffLocation }: Props) {
       )}
 
       <a
-        href={`https://wa.me/?text=${encodeURIComponent(waText)}`}
+        href={`https://wa.me/${toWaNumber(ownerWhatsapp)}?text=${encodeURIComponent(waText)}`}
         target="_blank"
         rel="noopener noreferrer"
         className="flex min-h-[44px] items-center justify-center rounded-full border border-green-600 bg-white text-sm font-bold text-green-700"

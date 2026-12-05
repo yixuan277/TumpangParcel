@@ -54,7 +54,7 @@ export default function NotificationsList() {
     } catch {
       // non-critical: still navigate
     }
-    if (parcelId) router.push(`/parcel/${parcelId}`);
+    if (parcelId) router.push(`/parcel/${parcelId}?from=alerts`);
   }
 
   async function markAllRead() {
