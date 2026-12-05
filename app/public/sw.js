@@ -21,6 +21,7 @@ self.addEventListener("push", (event) => {
       body: data.body,
       icon: "/icon-192.png",
       badge: "/icon-192.png",
+      sound: "/notification-sound.mp3",
       data: { url: data.url || "/notifications" },
     }),
   );

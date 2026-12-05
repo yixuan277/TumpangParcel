@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { formatTime } from "@/lib/format";
-import { DEMO_KOLEJ, type Parcel } from "@/lib/types";
+import { DEMO_KOLEJ, extrasOf, type Parcel } from "@/lib/types";
 import { StatusBadge } from "@/components/status-badge";
 import { ParcelBoxIcon } from "@/components/home-hero";
 
@@ -37,6 +37,7 @@ function ParcelList({ parcels, emptyText }: { parcels: Parcel[]; emptyText: stri
                 <span className="flex min-w-0 items-center gap-2">
                   <b className="min-w-0 flex-1 truncate text-sm font-bold">
                     {p.courier} · …{p.tracking_last4}
+                    {extrasOf(p).length > 0 && ` · ${extrasOf(p).length + 1} parcels`}
                   </b>
                   {p.kolej === DEMO_KOLEJ && (
                     <span className="flex-none rounded-full bg-pill-grey-bg px-2 py-0.5 text-[10px] font-bold uppercase text-pill-grey-text">

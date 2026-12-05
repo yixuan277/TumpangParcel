@@ -61,7 +61,9 @@ body {
 
 /* ui-v3 mint gradient page background */
 .app-bg {
-  background: linear-gradient(180deg, #ddf3ee 0%, #eef8f5 34%, #f7faf9 60%);
+  background: linear-gradient(180deg, #ddf3ee 0%, #eef8f5 34%, #f7faf9 60%) no-repeat;
+  background-size: 100% 100vh;
+  background-attachment: fixed;
 }
 
 /* Card (radius 20px, soft shadow, no borders) */
