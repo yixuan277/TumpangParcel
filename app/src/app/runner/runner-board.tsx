@@ -73,57 +73,28 @@ export default function RunnerBoard({
     });
   }, []);
 
-  // Keep the demo board stocked with sample parcels (demo users only,
-  // once per visit; errors ignored). The refilled ref guards double calls.
-  const refilledRef = useRef(false);
-  useEffect(() => {
-    if (!profile || profile.kolej !== DEMO_KOLEJ) return;
-    if (refilledRef.current) return;
-    refilledRef.current = true;
-    const supabase = createClient();
-    supabase.rpc("refill_demo_parcels").then(({ error: rpcError }) => {
-      if (!rpcError) router.refresh();
-    });
-  }, [profile, router]);
-
-  // When the board kolej changes, fetch OPEN parcels. "All kolej" shows
-  // every real kolej (demo parcels are never included).
-  useEffect(() => {
-    if (!boardKolej) return;
-    let cancelled = false;
-    (async () => {
-      const supabase = createClient();
+  // Shared OPEN-parcels query. "All kolej" shows every real kolej
+  // (demo parcels excluded); a specific kolej — including Demo Kolej —
+  // matches exactly, so demo users can see their sample parcels.
+  const buildOpenQuery = useCallback(
+    (supabase: ReturnType<typeof createClient>) => {
       let query = supabase
         .from("parcels")
         .select("*")
         .eq("status", "OPEN")
-        .neq("kolej", DEMO_KOLEJ)
         .neq("owner_id", myUserId)
         .order("created_at", { ascending: true });
-      if (boardKolej !== ALL_KOLEJ) query = query.eq("kolej", boardKolej);
-      const { data } = await query;
-      if (!cancelled) {
-        setOpen((data ?? []) as Parcel[]);
-        setAccepting(null);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [boardKolej, myUserId]);
+      if (boardKolej === ALL_KOLEJ) query = query.neq("kolej", DEMO_KOLEJ);
+      else query = query.eq("kolej", boardKolej);
+      return query;
+    },
+    [boardKolej, myUserId],
+  );
 
   const refresh = useCallback(async () => {
     const supabase = createClient();
     if (boardKolej) {
-      let query = supabase
-        .from("parcels")
-        .select("*")
-        .eq("status", "OPEN")
-        .neq("kolej", DEMO_KOLEJ)
-        .neq("owner_id", myUserId)
-        .order("created_at", { ascending: true });
-      if (boardKolej !== ALL_KOLEJ) query = query.eq("kolej", boardKolej);
-      const { data: openData } = await query;
+      const { data: openData } = await buildOpenQuery(supabase);
       setOpen((openData ?? []) as Parcel[]);
       setAccepting(null); // unstick any "Accepting…" button after a refresh
     }
@@ -134,7 +105,37 @@ export default function RunnerBoard({
       .in("status", ["ACCEPTED", "COLLECTED"])
       .order("accepted_at", { ascending: false });
     setActive((activeData ?? []) as Parcel[]);
-  }, [myUserId, boardKolej]);
+  }, [myUserId, boardKolej, buildOpenQuery]);
+
+  // Keep the demo board stocked with sample parcels (demo users only,
+  // once per visit; errors ignored). The refilled ref guards double calls.
+  const refilledRef = useRef(false);
+  useEffect(() => {
+    if (!profile || profile.kolej !== DEMO_KOLEJ) return;
+    if (refilledRef.current) return;
+    refilledRef.current = true;
+    const supabase = createClient();
+    supabase.rpc("refill_demo_parcels").then(({ error: rpcError }) => {
+      if (!rpcError) refresh();
+    });
+  }, [profile, refresh]);
+
+  // When the board kolej changes, fetch OPEN parcels for the selection.
+  useEffect(() => {
+    if (!boardKolej) return;
+    let cancelled = false;
+    (async () => {
+      const supabase = createClient();
+      const { data } = await buildOpenQuery(supabase);
+      if (!cancelled) {
+        setOpen((data ?? []) as Parcel[]);
+        setAccepting(null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [boardKolej, myUserId, buildOpenQuery]);
 
   // Realtime updates with 10s polling fallback
   useEffect(() => {
