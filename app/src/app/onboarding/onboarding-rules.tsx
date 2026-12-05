@@ -40,6 +40,12 @@ export default function OnboardingRules({
               ))}
             </ul>
           </li>
+          <li className="font-bold">
+            Use at your own risk. TumpangParcel only connects blockmates — we
+            don&apos;t handle, insure or guarantee any parcel, and we&apos;re not
+            responsible for loss, damage or delays. Check your parcel when you get
+            it.
+          </li>
         </ul>
         <button
           type="button"

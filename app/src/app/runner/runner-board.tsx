@@ -399,6 +399,10 @@ export default function RunnerBoard({
               &apos;s parcel from Bilik Parcel and deliver it to{" "}
               <span className="font-bold">{confirming.dropoff_location}</span>.
             </p>
+            <p className="mt-2 text-xs text-gray-500">
+              You&apos;re helping a blockmate as a favour. Handle the parcel with
+              care and hand it over as agreed.
+            </p>
             <div className="mt-4 grid grid-cols-2 gap-3">
               <button
                 type="button"
