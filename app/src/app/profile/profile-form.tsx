@@ -66,6 +66,12 @@ export default function ProfileForm() {
   // toast + account email + photo crop
   const { toastMessage, showToast } = useSavedToast();
   const [currentEmail, setCurrentEmail] = useState<string | null>(null);
+  const [changePwOpen, setChangePwOpen] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [updatingPassword, setUpdatingPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
   const [cropImage, setCropImage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -265,6 +271,56 @@ export default function ProfileForm() {
       );
     } finally {
       setSavingAccount(false);
+    }
+  }
+
+  async function updatePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setPasswordError(null);
+    if (newPassword.length < 8) {
+      setPasswordError("Password must be at least 8 characters.");
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      setPasswordError("Passwords don't match.");
+      return;
+    }
+    setUpdatingPassword(true);
+    try {
+      const supabase = createClient();
+      // verify the current password first
+      if (!currentEmail) throw new Error("No email saved on this account.");
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: currentEmail,
+        password: currentPassword,
+      });
+      if (signInError) {
+        setPasswordError("Current password is wrong.");
+        return;
+      }
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) {
+        const message = error.message;
+        if (/different from the old password|same_password/i.test(message)) {
+          setPasswordError("New password must be different from your current one.");
+          return;
+        }
+        if (/rate limit/i.test(message)) {
+          setPasswordError("Too many tries — please wait a few minutes and try again.");
+          return;
+        }
+        throw error;
+      }
+      showToast("Saved ✓");
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmNewPassword("");
+      setChangePwOpen(false);
+      setPasswordError(null);
+    } catch (err) {
+      setPasswordError(errorMessage(err, "Could not update. Please try again."));
+    } finally {
+      setUpdatingPassword(false);
     }
   }
 
@@ -498,60 +554,134 @@ export default function ProfileForm() {
       </div>
 
       {/* Save account */}
-      <form onSubmit={saveAccount} className="card-v3 p-4">
+      <div className="card-v3 p-4">
         <p className="font-bold">Save my account</p>
-        <p className="mb-3 text-sm text-gray-600">
-          Add an email and password so you can log in on a new phone without losing
-          your parcels.
-        </p>
-        {currentEmail && (
-          <p className="mb-3 rounded-xl bg-green-50 px-3 py-2 text-sm text-green-800">
-            Saved ✓ — you can log in with {currentEmail} on any phone.
-          </p>
+        {currentEmail ? (
+          <>
+            <p className="mt-2 rounded-xl bg-green-50 px-3 py-2 text-sm text-green-800">
+              Saved ✓ — you can log in with {currentEmail} on any phone.
+            </p>
+            {!changePwOpen ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setChangePwOpen(true);
+                  setPasswordError(null);
+                }}
+                className="mt-3 min-h-[44px] rounded-full border border-teal-700 px-4 py-2.5 text-sm font-bold text-teal-700"
+              >
+                Change password
+              </button>
+            ) : (
+              <form onSubmit={updatePassword} className="mt-3 flex flex-col gap-3" noValidate>
+                <input
+                  id="current-password"
+                  type="password"
+                  className={inputClass}
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder="Current password"
+                  autoComplete="current-password"
+                />
+                <input
+                  id="new-password"
+                  type="password"
+                  className={inputClass}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="New password (min 8 characters)"
+                  autoComplete="new-password"
+                />
+                <input
+                  id="confirm-new-password"
+                  type="password"
+                  className={inputClass}
+                  value={confirmNewPassword}
+                  onChange={(e) => setConfirmNewPassword(e.target.value)}
+                  placeholder="Confirm new password"
+                  autoComplete="new-password"
+                />
+                {passwordError && (
+                  <p className="text-sm text-red-600">{passwordError}</p>
+                )}
+                <div className="flex items-center gap-3">
+                  <button
+                    type="submit"
+                    disabled={updatingPassword}
+                    className="min-h-[44px] flex-1 rounded-full bg-teal-700 text-sm font-bold text-white disabled:opacity-60"
+                  >
+                    {updatingPassword ? "Updating…" : "Update password"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setChangePwOpen(false);
+                      setPasswordError(null);
+                      setCurrentPassword("");
+                      setNewPassword("");
+                      setConfirmNewPassword("");
+                    }}
+                    className="min-h-[44px] px-3 text-sm font-semibold text-gray-500 underline"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
+          </>
+        ) : (
+          <>
+            <p className="mb-3 text-sm text-gray-600">
+              Add an email and password so you can log in on a new phone without
+              losing your parcels.
+            </p>
+            <form onSubmit={saveAccount} className="flex flex-col gap-3" noValidate>
+              <input
+                id="account-email"
+                type="email"
+                className={inputClass}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                autoComplete="email"
+              />
+              <input
+                id="account-password"
+                type="password"
+                className={inputClass}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password (min 8 characters)"
+                autoComplete="new-password"
+              />
+              <input
+                id="account-confirm-password"
+                type="password"
+                className={inputClass}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Confirm password"
+                autoComplete="new-password"
+              />
+              {accountMsg && (
+                <p className="rounded-xl bg-green-50 px-3 py-2 text-sm text-green-800">
+                  {accountMsg}
+                </p>
+              )}
+              {accountError && (
+                <p className="text-sm text-red-600">{accountError}</p>
+              )}
+              <button
+                type="submit"
+                disabled={savingAccount}
+                className="min-h-[52px] w-full rounded-full bg-teal-700 text-base font-bold text-white disabled:opacity-60"
+              >
+                {savingAccount ? "Saving…" : "Save my account"}
+              </button>
+            </form>
+          </>
         )}
-        <div className="flex flex-col gap-3">
-          <input
-            id="account-email"
-            type="email"
-            className={inputClass}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-            autoComplete="email"
-          />
-          <input
-            id="account-password"
-            type="password"
-            className={inputClass}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password (min 8 characters)"
-            autoComplete="new-password"
-          />
-          <input
-            id="account-confirm-password"
-            type="password"
-            className={inputClass}
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            placeholder="Confirm password"
-            autoComplete="new-password"
-          />
-        </div>
-        {accountMsg && (
-          <p className="mt-2 rounded-xl bg-green-50 px-3 py-2 text-sm text-green-800">
-            {accountMsg}
-          </p>
-        )}
-        {accountError && <p className="mt-2 text-sm text-red-600">{accountError}</p>}
-        <button
-          type="submit"
-          disabled={savingAccount}
-          className="mt-3 min-h-[52px] w-full rounded-full bg-teal-700 text-base font-bold text-white disabled:opacity-60"
-        >
-          {savingAccount ? "Saving…" : "Save my account"}
-        </button>
-      </form>
+      </div>
 
       {/* Blocked users */}
       <div className="card-v3 p-4">
