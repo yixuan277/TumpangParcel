@@ -536,6 +536,8 @@ export default function NewRequestForm() {
           />
           <span className="text-sm">
             I authorize the blockmate who accepts to collect this parcel for me.
+            I understand TumpangParcel only connects blockmates and isn&apos;t
+            responsible for loss, damage or delays.
           </span>
         </label>
         {errors.authorized && (
