@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { StatusStepper } from "@/components/status-stepper";
 import { formatTime, formatTip } from "@/lib/format";
 import type { Parcel } from "@/lib/types";
-import { DEMO_KOLEJ } from "@/lib/types";
+import { DEMO_KOLEJ, extrasOf } from "@/lib/types";
 import { CancelRequestButton } from "./cancel-button";
 import { AcceptedSection } from "./accepted-section";
 import { RunnerCollectedActions } from "./runner-collected-actions";
@@ -105,6 +105,40 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
         </dl>
       </div>
 
+      {(() => {
+        const extras = extrasOf(p);
+        if (extras.length === 0) return null;
+        const all = [
+          { courier: p.courier, tracking_last4: p.tracking_last4, size: p.size },
+          ...extras,
+        ];
+        return (
+          <div className="card-v3 p-4">
+            <p className="mb-2 text-sm font-bold">Parcels ({all.length})</p>
+            <ul className="flex flex-col gap-1.5">
+              {all.map((item, i) => (
+                <li
+                  key={i}
+                  className="flex items-center justify-between gap-2 text-sm"
+                >
+                  <span className="min-w-0 truncate">
+                    {item.courier} · ••{item.tracking_last4}
+                  </span>
+                  <span className="flex-none text-ink-2">
+                    {item.size.charAt(0) + item.size.slice(1).toLowerCase()}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {isRunner &&
+              (p.status === "ACCEPTED" || p.status === "COLLECTED") && (
+                <p className="mt-2 text-xs text-ink-2">
+                  Check all {all.length} tracking numbers before tapping Collected.
+                </p>
+              )}
+          </div>
+        );
+      })()}
 
       {p.last_not_found_at &&
         isOwner &&

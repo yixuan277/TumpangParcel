@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
 import { getMyProfile } from "@/lib/profile-client";
 import { formatTip } from "@/lib/format";
+import { extrasOf } from "@/lib/types";
 import { DEMO_KOLEJ, KOLEJ_OPTIONS, type Parcel, type Profile } from "@/lib/types";
 
 const ALL_KOLEJ = "__all__";
@@ -346,10 +347,21 @@ export default function RunnerBoard({
                       )}
                     </b>
                     <span className="block text-[11.5px] text-ink-2">
-                      {p.courier} · ...{p.tracking_last4}
+                      {[p.courier, ...extrasOf(p).map((e) => e.courier)]
+                        .filter((c, i, arr) => arr.indexOf(c) === i)
+                        .join(", ")}{" "}
+                      · ...{p.tracking_last4}
                     </span>
                   </div>
                 </div>
+                {(() => {
+                  const extraCount = extrasOf(p).length;
+                  return extraCount > 0 ? (
+                    <span className="flex-none rounded-full bg-teal-tint px-2 py-0.5 text-[10px] font-bold uppercase text-primary">
+                      {extraCount + 1} parcels
+                    </span>
+                  ) : null;
+                })()}
                 <span
                   className={`flex-none rounded-xl px-2.5 py-1.5 text-[13px] font-extrabold ${
                     p.tip_rm > 0

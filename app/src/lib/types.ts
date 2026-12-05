@@ -36,6 +36,7 @@ export type Parcel = {
   tracking_last4: string;
   size: "SMALL" | "MEDIUM" | "LARGE";
   weight_kg: number | null;
+  extra_parcels: ExtraParcel[] | null;
   dropoff_location: string;
   tip_rm: number;
   status: "OPEN" | "ACCEPTED" | "COLLECTED" | "DELIVERED" | "CANCELLED";
@@ -66,6 +67,17 @@ export type BlockedUser = {
   blocker_id?: string;
   created_at?: string;
 };
+
+export type ExtraParcel = {
+  courier: string;
+  tracking_last4: string;
+  size: "SMALL" | "MEDIUM" | "LARGE";
+};
+
+/** Treat a missing/null extra_parcels column as an empty list. */
+export function extrasOf(p: { extra_parcels?: ExtraParcel[] | null } | null | undefined): ExtraParcel[] {
+  return Array.isArray(p?.extra_parcels) ? p!.extra_parcels! : [];
+}
 
 export const COURIER_OPTIONS = [
   "Shopee Express",
