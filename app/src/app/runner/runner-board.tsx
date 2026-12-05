@@ -20,6 +20,22 @@ function waitingMinutes(createdIso: string | null): string {
   return `waiting ${mins} min`;
 }
 
+const SIZE_RANK: Record<Parcel["size"], number> = { SMALL: 0, MEDIUM: 1, LARGE: 2 };
+
+/** LARGEST size among parcel 1 and its extras. */
+function largestSize(p: Parcel): Parcel["size"] {
+  let largest: Parcel["size"] = p.size;
+  for (const e of extrasOf(p)) {
+    if (SIZE_RANK[e.size] > SIZE_RANK[largest]) largest = e.size;
+  }
+  return largest;
+}
+
+/** true if ANY parcel (first or extras) has the given size. */
+function hasSize(p: Parcel, size: string): boolean {
+  return p.size === size || extrasOf(p).some((e) => e.size === size);
+}
+
 function SizeIcon({ size }: { size: Parcel["size"] }) {
   const label = { SMALL: "Small", MEDIUM: "Medium", LARGE: "Large" }[size];
   return (
@@ -156,7 +172,7 @@ export default function RunnerBoard({
 
   const filtered = open
     .filter((p) => {
-      if (sizeFilter && p.size !== sizeFilter) return false;
+      if (sizeFilter && !hasSize(p, sizeFilter)) return false;
       if (
         tipFilter === "free" ? p.tip_rm !== 0
         : tipFilter === "low" ? !(p.tip_rm > 0 && p.tip_rm < 3)
@@ -337,7 +353,7 @@ export default function RunnerBoard({
             <li key={p.id} className={`${cardBase} p-4`}>
               <div className="flex items-start justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-3">
-                  <SizeIcon size={p.size} />
+                  <SizeIcon size={largestSize(p)} />
                   <div className="min-w-0">
                     <b className="block truncate text-[15px] font-bold">
                       {p.recipient_name}
@@ -377,7 +393,7 @@ export default function RunnerBoard({
                 <div>
                   Size
                   <b className="block text-[13px] text-ink">
-                    {p.size.charAt(0) + p.size.slice(1).toLowerCase()}
+                    {largestSize(p).charAt(0) + largestSize(p).slice(1).toLowerCase()}
                     {p.weight_kg !== null ? ` · ${p.weight_kg} kg` : ""}
                   </b>
                 </div>

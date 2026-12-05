@@ -260,7 +260,7 @@ export default function NewRequestForm() {
           weight_kg: finalWeight,
           extra_parcels: extras.map((e) => ({
             courier: e.courier,
-            tracking_last4: e.tracking_last4.trim(),
+            tracking_last4: e.tracking_last4.trim().toUpperCase(),
             size: e.size,
           })),
           dropoff_location: dropoffLocation.trim(),
@@ -495,7 +495,9 @@ export default function NewRequestForm() {
                       className={`${inputClass} uppercase`}
                       value={extra.tracking_last4}
                       onChange={(e) =>
-                        updateExtra(i, { tracking_last4: e.target.value.slice(0, 4) })
+                        updateExtra(i, {
+                          tracking_last4: e.target.value.toUpperCase().slice(0, 4),
+                        })
                       }
                       placeholder={`Last 4 of tracking (parcel ${i + 2})`}
                       maxLength={4}
