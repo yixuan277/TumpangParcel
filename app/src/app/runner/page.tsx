@@ -4,7 +4,6 @@ import { createClient } from "@/lib/supabase/server";
 import RunnerBoard from "./runner-board";
 import { ProfileAvatarLink } from "@/components/profile-avatar-link";
 import { TabBar } from "@/components/tab-bar";
-import { ChevronDown } from "lucide-react";
 
 async function Board() {
   const supabase = await createClient();
@@ -48,12 +47,7 @@ export default function RunnerPage() {
   return (
     <main className="flex flex-1 flex-col gap-3.5 py-[18px] pb-[110px]">
       <div className="flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-1 text-xs font-semibold text-ink-2">
-            Kolej <ChevronDown size={14} aria-hidden />
-          </div>
-          <h1 className="font-brand mt-1 text-2xl">Help collect</h1>
-        </div>
+        <h1 className="font-brand text-2xl">Help collect</h1>
         <ProfileAvatarLink size={42} />
       </div>
       <Suspense fallback={<BoardSkeleton />}>

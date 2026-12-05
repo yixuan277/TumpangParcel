@@ -9,6 +9,7 @@ import { compressImage } from "@/lib/image";
 import {
   COURIER_OPTIONS,
   SIZE_OPTIONS,
+  type ExtraParcel,
   TIP_OPTIONS,
   TIP_MIN_CUSTOM,
   TIP_MAX_CUSTOM,
@@ -43,6 +44,7 @@ export default function NewRequestForm() {
   const [courier, setCourier] = useState<string>(COURIER_OPTIONS[0]);
   const [trackingLast4, setTrackingLast4] = useState("");
   const [size, setSize] = useState<Parcel["size"] | "">("");
+  const [extras, setExtras] = useState<ExtraParcel[]>([]);
   const [showWeight, setShowWeight] = useState(false);
   const [weightKg, setWeightKg] = useState("");
   const [dropoffKolej, setDropoffKolej] = useState<string>("");
@@ -90,6 +92,24 @@ export default function NewRequestForm() {
       ? [DEMO_KOLEJ]
       : [profileLoaded.kolej, ...KOLEJ_OPTIONS.filter((k) => k !== DEMO_KOLEJ && k !== profileLoaded.kolej)]
     : [];
+
+  function addExtra() {
+    if (extras.length >= 9) return; // 10 total incl. parcel 1
+    setExtras((prev) => [
+      ...prev,
+      { courier: COURIER_OPTIONS[0], tracking_last4: "", size: "SMALL" },
+    ]);
+  }
+
+  function updateExtra(i: number, patch: Partial<ExtraParcel>) {
+    setExtras((prev) =>
+      prev.map((e, idx) => (idx === i ? { ...e, ...patch } : e)),
+    );
+  }
+
+  function removeExtra(i: number) {
+    setExtras((prev) => prev.filter((_, idx) => idx !== i));
+  }
 
   function selectTip(value: number) {
     setTipRm(value);
@@ -188,6 +208,13 @@ export default function NewRequestForm() {
     if (trackingLast4.trim().length !== 4)
       nextErrors.trackingLast4 = "Enter exactly the last 4 characters.";
     if (!size) nextErrors.size = "Pick a parcel size.";
+    extras.forEach((extra, i) => {
+      if (!extra.courier) nextErrors[`extra${i}`] = `Choose a courier for parcel ${i + 2}.`;
+      else if (extra.tracking_last4.trim().length !== 4)
+        nextErrors[`extra${i}`] = `Enter exactly the last 4 characters for parcel ${i + 2}.`;
+      else if (!extra.size)
+        nextErrors[`extra${i}`] = `Pick a size for parcel ${i + 2}.`;
+    });
     const kg = weightKg.trim() === "" ? null : Number(weightKg);
     if (kg !== null && (!Number.isFinite(kg) || kg < 0.1 || kg > 50))
       nextErrors.weightKg = "Enter a weight between 0.1 and 50 kg (one decimal).";
@@ -231,6 +258,11 @@ export default function NewRequestForm() {
           tracking_last4: trackingLast4.trim(),
           size,
           weight_kg: finalWeight,
+          extra_parcels: extras.map((e) => ({
+            courier: e.courier,
+            tracking_last4: e.tracking_last4.trim(),
+            size: e.size,
+          })),
           dropoff_location: dropoffLocation.trim(),
           tip_rm: finalTipRm,
           status: "OPEN",
@@ -329,6 +361,9 @@ export default function NewRequestForm() {
           2 · Parcel details
         </h2>
         <div className="flex flex-col gap-3">
+          {extras.length > 0 && (
+            <p className="text-sm font-bold">Parcel 1</p>
+          )}
           <div>
             <label htmlFor="recipientName" className="mb-1 block text-sm font-semibold">
               Name on parcel label
@@ -415,6 +450,91 @@ export default function NewRequestForm() {
               ))}
             </div>
             {errors.size && <p className="mt-1 text-sm text-red-600">{errors.size}</p>}
+            {extras.map((extra, i) => (
+              <div key={i} className="mt-3 rounded-2xl border border-gray-200 bg-white p-4">
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-bold">Parcel {i + 2}</p>
+                  <button
+                    type="button"
+                    onClick={() => removeExtra(i)}
+                    className="min-h-[44px] px-3 text-sm font-semibold text-gray-500 underline"
+                  >
+                    Remove
+                  </button>
+                </div>
+                <div className="mt-2 flex flex-col gap-3">
+                  <div>
+                    <label
+                      htmlFor={`extra-courier-${i}`}
+                      className="mb-1 block text-sm font-semibold"
+                    >
+                      Courier
+                    </label>
+                    <select
+                      id={`extra-courier-${i}`}
+                      className={inputClass}
+                      value={extra.courier}
+                      onChange={(e) => updateExtra(i, { courier: e.target.value })}
+                    >
+                      {COURIER_OPTIONS.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor={`extra-tracking-${i}`}
+                      className="mb-1 block text-sm font-semibold"
+                    >
+                      Tracking number — last 4 only
+                    </label>
+                    <input
+                      id={`extra-tracking-${i}`}
+                      className={`${inputClass} uppercase`}
+                      value={extra.tracking_last4}
+                      onChange={(e) =>
+                        updateExtra(i, { tracking_last4: e.target.value.slice(0, 4) })
+                      }
+                      placeholder={`Last 4 of tracking (parcel ${i + 2})`}
+                      maxLength={4}
+                    />
+                  </div>
+                  <div>
+                    <span className="mb-1 block text-sm font-semibold">Size</span>
+                    <div className="grid grid-cols-3 gap-2">
+                      {SIZE_OPTIONS.map((sz) => (
+                        <button
+                          key={sz}
+                          type="button"
+                          onClick={() => updateExtra(i, { size: sz })}
+                          className={`min-h-[44px] rounded-xl border px-2 py-2 text-sm font-semibold ${
+                            extra.size === sz
+                              ? "border-teal-700 bg-teal-700 text-white"
+                              : "border-gray-300 bg-white text-gray-700"
+                          }`}
+                        >
+                          {sz.charAt(0) + sz.slice(1).toLowerCase()}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  {errors[`extra${i}`] && (
+                    <p className="text-sm text-red-600">{errors[`extra${i}`]}</p>
+                  )}
+                </div>
+              </div>
+            ))}
+            {extras.length < 9 && (
+              <button
+                type="button"
+                onClick={addExtra}
+                className="mt-1 min-h-[44px] w-full rounded-xl border border-teal-700 bg-white text-sm font-bold text-teal-700"
+              >
+                + Add another parcel
+              </button>
+            )}
 
             {!showWeight ? (
               <button
@@ -602,7 +722,8 @@ export default function NewRequestForm() {
             </p>
             <p className="text-sm text-gray-600">
               {size ? size.charAt(0) + size.slice(1).toLowerCase() : "Size"}
-              {kgValue !== null && Number.isFinite(kgValue) ? ` · ${kgValue} kg` : ""} ·
+              {kgValue !== null && Number.isFinite(kgValue) ? ` · ${kgValue} kg` : ""}
+              {extras.length > 0 ? ` · ${extras.length + 1} parcels` : ""} ·
               Drop-off: {dropoffLocation.trim() || "your block"}
             </p>
           </div>

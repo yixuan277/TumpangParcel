@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Package, ChevronRight, MapPin, Sparkles } from "lucide-react";
 import type { Parcel } from "@/lib/types";
 import { formatTip } from "@/lib/format";
+import { extrasOf } from "@/lib/types";
 
 const STEPS = ["Open", "Accepted", "Collected", "Delivered"] as const;
 
@@ -71,6 +72,7 @@ export function HomeHero({ parcel }: { parcel: Parcel | null }) {
       </div>
       <p className="mt-2 text-[19px] font-bold leading-snug">
         {parcel.courier} · …{parcel.tracking_last4}
+        {extrasOf(parcel).length > 0 && ` · ${extrasOf(parcel).length + 1} parcels`}
       </p>
       <small className="text-[11px] opacity-80">
         Drop-off: {parcel.dropoff_location} · Tip{" "}
