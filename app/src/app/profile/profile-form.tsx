@@ -15,6 +15,8 @@ import {
   type BlockedUser,
 } from "@/lib/types";
 import { Avatar } from "@/components/avatar";
+import { SavedToast, useSavedToast } from "@/components/toast";
+import PhotoCropModal from "./photo-crop-modal";
 
 const inputClass =
   "min-h-[44px] w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-base outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/30";
@@ -47,8 +49,13 @@ export default function ProfileForm() {
   const [accountMsg, setAccountMsg] = useState<string | null>(null);
   const [accountError, setAccountError] = useState<string | null>(null);
 
-  // blocked users
+  // blocked users (with names via get_my_blocked)
   const [blocked, setBlocked] = useState<BlockedUser[]>([]);
+
+  // toast + account email + photo crop
+  const { toastMessage, showToast } = useSavedToast();
+  const [currentEmail, setCurrentEmail] = useState<string | null>(null);
+  const [cropImage, setCropImage] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -69,12 +76,14 @@ export default function ProfileForm() {
       }
       const supabase = createClient();
       const { data: userData } = await supabase.auth.getUser();
-      if (userData.user?.email) setEmail(userData.user.email);
-      const { data: blockedData } = await supabase
-        .from("blocks")
-        .select("*")
-        .order("created_at", { ascending: false });
-      setBlocked((blockedData ?? []) as BlockedUser[]);
+      if (userData.user?.email) {
+        setCurrentEmail(userData.user.email);
+        setEmail(userData.user.email);
+      }
+      const { data: blockedData, error: blockedError } = await supabase.rpc(
+        "get_my_blocked",
+      );
+      if (!blockedError) setBlocked((blockedData ?? []) as BlockedUser[]);
     })();
   }, []);
 
@@ -103,6 +112,7 @@ export default function ProfileForm() {
         .createSignedUrl(path, 600);
       if (urlData) setQrUrl(urlData.signedUrl);
       setProfile({ ...p, duitnow_qr_path: path });
+      showToast("Saved ✓");
     } catch (err) {
       setUploadError(
         err instanceof Error ? err.message : "Upload failed. Please try again.",
@@ -116,17 +126,22 @@ export default function ProfileForm() {
   async function handlePhotoFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (photoRef.current) photoRef.current.value = "";
+    setUploadError(null);
+    setCropImage(URL.createObjectURL(file));
+  }
+
+  async function uploadCroppedPhoto(cropped: Blob) {
     setUploadError(null);
     setUploadingPhoto(true);
     try {
       const p = await getMyProfile();
       if (!p) throw new Error("Profile missing — please refresh.");
-      const blob = await compressImage(file, 600);
       const path = `${p.id}/photo`;
       const supabase = createClient();
       const { error: uploadError } = await supabase.storage
         .from("profile-photos")
-        .upload(path, blob, { contentType: "image/jpeg", upsert: true });
+        .upload(path, cropped, { contentType: "image/jpeg", upsert: true });
       if (uploadError) throw uploadError;
       const { error: updateError } = await supabase
         .from("profiles")
@@ -134,6 +149,7 @@ export default function ProfileForm() {
         .eq("id", p.id);
       if (updateError) throw updateError;
       setProfile({ ...p, photo_path: path });
+      showToast("Saved ✓");
       router.refresh();
     } catch (err) {
       setUploadError(
@@ -141,7 +157,6 @@ export default function ProfileForm() {
       );
     } finally {
       setUploadingPhoto(false);
-      if (photoRef.current) photoRef.current.value = "";
     }
   }
 
@@ -177,6 +192,7 @@ export default function ProfileForm() {
       if (updateError) throw updateError;
       setProfile({ ...profile!, name: name.trim(), kolej, block: block.trim() });
       setEditing(false);
+      showToast("Saved ✓");
       router.refresh();
     } catch (err) {
       setProfileError(
@@ -202,14 +218,30 @@ export default function ProfileForm() {
     setSavingAccount(true);
     try {
       const supabase = createClient();
-      const { error } = await supabase.auth.updateUser({
-        email: email.trim(),
-        password,
-      });
-      if (error) throw error;
-      setAccountMsg(
-        "Account saved. Check your email to confirm the address — you can log in with it afterwards.",
-      );
+      const sameEmail =
+        currentEmail && email.trim().toLowerCase() === currentEmail.toLowerCase();
+      const update = sameEmail ? { password } : { email: email.trim(), password };
+      const { error } = await supabase.auth.updateUser(update);
+      if (error) {
+        const message = error.message;
+        if (/different from the old password|same_password/i.test(message)) {
+          // the new password equals the current one — everything is already saved
+          showToast("Saved ✓");
+          setAccountMsg("Saved! You can now log in with this email on any phone.");
+          setPassword("");
+          return;
+        }
+        if (/rate limit/i.test(message)) {
+          setAccountError(
+            "Too many tries — please wait a few minutes and try again.",
+          );
+          return;
+        }
+        throw error;
+      }
+      if (!sameEmail) setCurrentEmail(email.trim().toLowerCase());
+      showToast("Saved ✓");
+      setAccountMsg("Saved! You can now log in with this email on any phone.");
       setPassword("");
     } catch (err) {
       const message =
@@ -263,6 +295,7 @@ export default function ProfileForm() {
       return;
     }
     setBlocked((prev) => prev.filter((b) => b.blocked_id !== blockedId));
+    showToast("Unblocked ✓");
   }
 
   if (!profile) {
@@ -444,6 +477,11 @@ export default function ProfileForm() {
           Add an email and password so you can log in on a new phone without losing
           your parcels.
         </p>
+        {currentEmail && (
+          <p className="mb-3 rounded-xl bg-green-50 px-3 py-2 text-sm text-green-800">
+            Saved ✓ — you can log in with {currentEmail} on any phone.
+          </p>
+        )}
         <div className="flex flex-col gap-3">
           <input
             id="account-email"
@@ -491,8 +529,9 @@ export default function ProfileForm() {
                 key={b.blocked_id}
                 className="flex items-center justify-between gap-3 rounded-xl bg-gray-50 px-3 py-2"
               >
-                <span className="truncate text-sm font-semibold">
-                  Blocked user
+                <span className="flex min-w-0 items-center gap-3">
+                  <Avatar name={b.name ?? ""} photoPath={b.photo_path} size={36} />
+                  <span className="truncate text-sm font-bold">{b.name}</span>
                 </span>
                 <button
                   type="button"
@@ -523,6 +562,19 @@ export default function ProfileForm() {
       >
         {loggingOut ? "Logging out…" : "Log out"}
       </button>
+
+      {cropImage && (
+        <PhotoCropModal
+          image={cropImage}
+          onCancel={() => setCropImage(null)}
+          onUse={async (blob) => {
+            setCropImage(null);
+            await uploadCroppedPhoto(blob);
+          }}
+        />
+      )}
+
+      <SavedToast message={toastMessage} />
     </div>
   );
 }

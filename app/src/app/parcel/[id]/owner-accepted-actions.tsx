@@ -6,10 +6,8 @@ import { createClient } from "@/lib/supabase/browser";
 
 export function OwnerAcceptedActions({
   parcelId,
-  runnerName,
 }: {
   parcelId: string;
-  runnerName: string;
 }) {
   const router = useRouter();
   const [working, setWorking] = useState(false);
@@ -37,16 +35,6 @@ export function OwnerAcceptedActions({
 
   return (
     <div className="flex flex-col gap-2">
-      <a
-        href={`https://wa.me/?text=${encodeURIComponent(
-          `Hi ${runnerName}, about my parcel pickup — `,
-        )}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex min-h-[52px] items-center justify-center rounded-full bg-green-600 text-base font-bold text-white"
-      >
-        Message {runnerName} on WhatsApp
-      </a>
       <button
         type="button"
         onClick={reopen}

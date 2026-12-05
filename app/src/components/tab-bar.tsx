@@ -3,11 +3,11 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, ClipboardList, Bell, User, Plus } from "lucide-react";
+import { Home, Package, Bell, User, Plus } from "lucide-react";
 
 const TABS = [
   { href: "/", label: "Home", icon: Home },
-  { href: "/runner", label: "Board", icon: ClipboardList },
+  { href: "/runner", label: "Board", icon: Package },
   // centre + button handled separately
   { href: "/notifications", label: "Alerts", icon: Bell },
   { href: "/profile", label: "Profile", icon: User },

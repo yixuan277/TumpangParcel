@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
+import { toWaNumber } from "@/lib/phone";
 import { StickyBar } from "./sticky-bar";
 
 type Props = {
@@ -54,7 +55,7 @@ export function RunnerAcceptedActions({
   const secondary = (
     <>
       <a
-        href={`https://wa.me/60${ownerWhatsapp.replace(/^60/, "")}?text=${encodeURIComponent(waText)}`}
+        href={`https://wa.me/${toWaNumber(ownerWhatsapp)}?text=${encodeURIComponent(waText)}`}
         target="_blank"
         rel="noopener noreferrer"
         className="flex min-h-[44px] items-center justify-center rounded-full border border-green-600 bg-white text-sm font-bold text-green-700"

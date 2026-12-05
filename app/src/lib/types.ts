@@ -60,9 +60,11 @@ export type Notification = {
 };
 
 export type BlockedUser = {
-  blocker_id: string;
   blocked_id: string;
-  created_at: string;
+  name: string | null;
+  photo_path: string | null;
+  blocker_id?: string;
+  created_at?: string;
 };
 
 export const COURIER_OPTIONS = [
