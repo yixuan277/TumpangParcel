@@ -63,7 +63,7 @@ export function HomeHero({ parcel }: { parcel: Parcel | null }) {
 
       <div className="flex items-center justify-between">
         <small className="text-[11px] font-bold uppercase tracking-wide opacity-80">
-          Your active parcel
+          {parcel.status === "DELIVERED" ? "Recent" : "Your active parcel"}
         </small>
         <span className="rounded-full bg-white px-2.5 py-[5px] text-[11px] font-bold text-primary">
           {label}

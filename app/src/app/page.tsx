@@ -77,26 +77,17 @@ async function Stats() {
   if (!me) redirect("/onboarding");
 
   const supabase = await createClient();
-  const { data } = await supabase.rpc("home_stats");
-  const stats = data?.[0] ?? { delivered: 0, waiting: 0, runners: 0 };
-  const total = Number(stats.delivered) + Number(stats.waiting) + Number(stats.runners);
+  const { data } = await supabase.rpc("home_total_requests");
+  const total = Number(data ?? 0);
 
   if (total === 0) {
     return <p className="text-sm font-semibold text-primary">Be the first!</p>;
   }
 
   return (
-    <div className="flex gap-2">
-      <div className="flex-1 rounded-[14px] bg-white/70 px-2.5 py-2 text-[11px] text-ink-2">
-        <b className="block text-base text-ink">{stats.delivered}</b>delivered
-      </div>
-      <div className="flex-1 rounded-[14px] bg-white/70 px-2.5 py-2 text-[11px] text-ink-2">
-        <b className="block text-base text-ink">{stats.waiting}</b>waiting
-      </div>
-      <div className="flex-1 rounded-[14px] bg-white/70 px-2.5 py-2 text-[11px] text-ink-2">
-        <b className="block text-base text-ink">{stats.runners}</b>runners
-      </div>
-    </div>
+    <p className="text-sm text-ink-2">
+      <b className="font-bold text-primary">{total}</b> parcels requested so far
+    </p>
   );
 }
 

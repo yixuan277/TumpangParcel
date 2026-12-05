@@ -50,12 +50,6 @@ export function AcceptedSection({
       )}
       {counterpart && isOwner && (
         <>
-          <p className="flex items-center gap-3 rounded-2xl bg-white p-4 text-base shadow-sm">
-            <Avatar name={counterpart.name} photoPath={counterpart.photo_path} size={48} />
-            <span>
-              <span className="font-bold">{counterpart.name}</span> is on it
-            </span>
-          </p>
           <OwnerAcceptedActions parcelId={parcel.id} runnerName={counterpart.name} />
         </>
       )}

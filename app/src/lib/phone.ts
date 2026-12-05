@@ -14,3 +14,12 @@ export function normalizePhone(raw: string): string | null {
   if (digits.length < 8 || digits.length > 15) return null;
   return plus + digits;
 }
+
+/**
+ * Build the number for a wa.me/<number> link: digits only; a leading 0 is
+ * replaced with the 60 country code (0123456789 -> 60123456789).
+ */
+export function toWaNumber(raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  return digits.startsWith("0") ? "60" + digits.slice(1) : digits;
+}

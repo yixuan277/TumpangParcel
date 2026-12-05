@@ -67,7 +67,9 @@ function Section({
   emptyText: string;
 }) {
   const [tab, setTab] = useState<"recent" | "past">("recent");
-  const shown = parcels.filter((p) => isRecent(p, tab));
+  const recent = parcels.filter((p) => isRecent(p, "recent"));
+  const past = parcels.filter((p) => !isRecent(p, "recent"));
+  const shown = tab === "recent" ? recent : past;
 
   return (
     <section>
@@ -85,7 +87,7 @@ function Section({
                   : "bg-white text-pill-grey-text"
               }`}
             >
-              {t === "recent" ? "Recent" : "Past"}
+              {t === "recent" ? `Recent (${recent.length})` : `Past (${past.length})`}
             </button>
           ))}
         </div>

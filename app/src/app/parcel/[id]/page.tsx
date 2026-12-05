@@ -13,6 +13,7 @@ import { TipReceivedButton } from "./tip-received-button";
 import { CounterpartReportButton } from "./counterpart-report-button";
 import { AutoRefresh } from "./auto-refresh";
 import { NextStepBanner } from "./next-step-banner";
+import { RunnerCard } from "./runner-card";
 import { ParcelToast } from "./parcel-toast";
 
 async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
@@ -108,6 +109,11 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
       )}
 
       <NextStepBanner parcel={p} isOwner={isOwner} />
+
+      {isOwner &&
+        (p.status === "ACCEPTED" ||
+          p.status === "COLLECTED" ||
+          p.status === "DELIVERED") && <RunnerCard parcel={p} />}
 
       {isOwner && p.status === "OPEN" && (
         <>
