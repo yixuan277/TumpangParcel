@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
 import { toWaNumber } from "@/lib/phone";
 import { StickyBar } from "./sticky-bar";
+import { errorMessage } from "@/lib/errors";
 
 type Props = {
   parcelId: string;
@@ -40,11 +41,12 @@ export function RunnerAcceptedActions({
         .eq("id", parcelId)
         .eq("status", "ACCEPTED");
       if (updateError) throw updateError;
+      setWorking(null); // reset before navigating away
       router.refresh();
       if (action !== "collected") router.push("/runner");
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not update. Please try again.",
+        errorMessage(err, "Could not update. Please try again."),
       );
       setWorking(null);
     }
@@ -76,7 +78,7 @@ export function RunnerAcceptedActions({
         disabled={working !== null}
         className="min-h-[44px] w-full rounded-full border border-gray-300 bg-white text-sm font-bold text-gray-700 disabled:opacity-60"
       >
-        {working === "release" ? "Releasing…" : "Release"}
+        {working === "release" ? "Cancelling…" : "Cancel pickup"}
       </button>
     </>
   );

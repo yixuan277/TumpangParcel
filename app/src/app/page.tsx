@@ -77,16 +77,21 @@ async function Stats() {
   if (!me) redirect("/onboarding");
 
   const supabase = await createClient();
-  const { data } = await supabase.rpc("home_total_requests");
-  const total = Number(data ?? 0);
-
-  if (total === 0) {
-    return <p className="text-sm font-semibold text-primary">Be the first!</p>;
-  }
+  const { count: requested } = await supabase
+    .from("parcels")
+    .select("id", { count: "exact", head: true })
+    .eq("owner_id", me.user)
+    .neq("status", "CANCELLED");
+  const { count: collected } = await supabase
+    .from("parcels")
+    .select("id", { count: "exact", head: true })
+    .eq("runner_id", me.user)
+    .eq("status", "DELIVERED");
 
   return (
     <p className="text-sm text-ink-2">
-      <b className="font-bold text-primary">{total}</b> parcels requested so far
+      You requested <b className="font-bold text-primary">{requested ?? 0}</b> · You
+      collected <b className="font-bold text-primary">{collected ?? 0}</b>
     </p>
   );
 }

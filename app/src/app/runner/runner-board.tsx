@@ -9,6 +9,8 @@ import { getMyProfile } from "@/lib/profile-client";
 import { formatTip } from "@/lib/format";
 import { DEMO_KOLEJ, KOLEJ_OPTIONS, type Parcel, type Profile } from "@/lib/types";
 
+const ALL_KOLEJ = "__all__";
+
 function waitingMinutes(createdIso: string | null): string {
   if (!createdIso) return "waiting";
   const mins = Math.max(0, Math.round((Date.now() - new Date(createdIso).getTime()) / 60000));
@@ -67,7 +69,7 @@ export default function RunnerBoard({
   useEffect(() => {
     getMyProfile().then((p) => {
       setProfile(p);
-      if (p) setBoardKolej(p.kolej);
+      if (p) setBoardKolej(p.kolej === DEMO_KOLEJ ? p.kolej : ALL_KOLEJ);
     });
   }, []);
 
@@ -84,20 +86,26 @@ export default function RunnerBoard({
     });
   }, [profile, router]);
 
-  // When the board kolej changes, fetch OPEN parcels for that kolej.
+  // When the board kolej changes, fetch OPEN parcels. "All kolej" shows
+  // every real kolej (demo parcels are never included).
   useEffect(() => {
     if (!boardKolej) return;
     let cancelled = false;
     (async () => {
       const supabase = createClient();
-      const { data } = await supabase
+      let query = supabase
         .from("parcels")
         .select("*")
         .eq("status", "OPEN")
-        .eq("kolej", boardKolej)
+        .neq("kolej", DEMO_KOLEJ)
         .neq("owner_id", myUserId)
         .order("created_at", { ascending: true });
-      if (!cancelled) setOpen((data ?? []) as Parcel[]);
+      if (boardKolej !== ALL_KOLEJ) query = query.eq("kolej", boardKolej);
+      const { data } = await query;
+      if (!cancelled) {
+        setOpen((data ?? []) as Parcel[]);
+        setAccepting(null);
+      }
     })();
     return () => {
       cancelled = true;
@@ -107,14 +115,17 @@ export default function RunnerBoard({
   const refresh = useCallback(async () => {
     const supabase = createClient();
     if (boardKolej) {
-      const { data: openData } = await supabase
+      let query = supabase
         .from("parcels")
         .select("*")
         .eq("status", "OPEN")
-        .eq("kolej", boardKolej)
+        .neq("kolej", DEMO_KOLEJ)
         .neq("owner_id", myUserId)
         .order("created_at", { ascending: true });
+      if (boardKolej !== ALL_KOLEJ) query = query.eq("kolej", boardKolej);
+      const { data: openData } = await query;
       setOpen((openData ?? []) as Parcel[]);
+      setAccepting(null); // unstick any "Accepting…" button after a refresh
     }
     const { data: activeData } = await supabase
       .from("parcels")
@@ -151,7 +162,14 @@ export default function RunnerBoard({
         : false
       )
         return false;
-      if (search && !p.recipient_name.toLowerCase().includes(search.toLowerCase()))
+      if (
+        search &&
+        !(
+          p.recipient_name.toLowerCase().includes(search.toLowerCase()) ||
+          p.kolej.toLowerCase().includes(search.toLowerCase()) ||
+          p.dropoff_location.toLowerCase().includes(search.toLowerCase())
+        )
+      )
         return false;
       return true;
     })
@@ -173,7 +191,7 @@ export default function RunnerBoard({
         return;
       }
       sessionStorage.setItem("toast", "Accepted! Head to Bilik Parcel 📦");
-      router.push(`/parcel/${p.id}`);
+      router.push(`/parcel/${p.id}?from=board`);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Could not accept. Please try again.",
@@ -206,7 +224,7 @@ export default function RunnerBoard({
             {active.map((p) => (
               <li key={p.id}>
                 <Link
-                  href={`/parcel/${p.id}`}
+                  href={`/parcel/${p.id}?from=board`}
                   className={`flex items-center justify-between gap-3 ${cardBase} p-4`}
                 >
                   <span className="font-semibold">
@@ -227,7 +245,7 @@ export default function RunnerBoard({
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search name…"
+          placeholder="Search kolej, blok or name"
           className="min-h-[44px] flex-1 bg-transparent text-[15px] outline-none"
         />
       </label>
@@ -242,6 +260,7 @@ export default function RunnerBoard({
         {profile?.kolej === DEMO_KOLEJ ? (
           <>
             <option value={DEMO_KOLEJ}>{DEMO_KOLEJ}</option>
+            <option value={ALL_KOLEJ}>All kolej</option>
             {KOLEJ_OPTIONS.filter((k) => k !== DEMO_KOLEJ).map((k) => (
               <option key={k} value={k}>
                 {k}
@@ -249,11 +268,14 @@ export default function RunnerBoard({
             ))}
           </>
         ) : (
-          KOLEJ_OPTIONS.filter((k) => k !== DEMO_KOLEJ).map((k) => (
-            <option key={k} value={k}>
-              {k}
-            </option>
-          ))
+          <>
+            <option value={ALL_KOLEJ}>All kolej</option>
+            {KOLEJ_OPTIONS.filter((k) => k !== DEMO_KOLEJ).map((k) => (
+              <option key={k} value={k}>
+                {k}
+              </option>
+            ))}
+          </>
         )}
       </select>
 
@@ -382,7 +404,11 @@ export default function RunnerBoard({
                   disabled={accepting === p.id}
                   className="mt-3.5 min-h-[44px] w-full rounded-[14px] bg-primary text-sm font-bold text-white disabled:opacity-60"
                 >
-                  {accepting === p.id ? "Accepting…" : "Accept pickup"}
+                  {accepting === p.id
+                  ? "Accepting…"
+                  : p.last_not_found_at
+                    ? "Accept pickup (try again)"
+                    : "Accept pickup"}
                 </button>
               )}
             </li>

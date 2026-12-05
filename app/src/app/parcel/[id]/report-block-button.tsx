@@ -4,6 +4,7 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/browser";
 import { getMyProfile } from "@/lib/profile-client";
 import { Toast } from "@/components/toast";
+import { errorMessage } from "@/lib/errors";
 
 const REASONS = [
   "Didn't deliver / didn't show up",
@@ -64,7 +65,7 @@ export function ReportBlockButton({
       setToast("Reported. Thanks for keeping TumpangParcel safe.");
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not submit. Please try again.",
+        errorMessage(err, "Could not submit. Please try again."),
       );
     } finally {
       setSubmitting(false);

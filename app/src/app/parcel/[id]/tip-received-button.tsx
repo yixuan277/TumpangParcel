@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
 import { formatTip } from "@/lib/format";
+import { errorMessage } from "@/lib/errors";
 
 export function TipReceivedButton({
   parcelId,
@@ -31,7 +32,7 @@ export function TipReceivedButton({
       router.refresh();
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Could not confirm. Please try again.",
+        errorMessage(err, "Could not confirm. Please try again."),
       );
       setWorking(false);
     }

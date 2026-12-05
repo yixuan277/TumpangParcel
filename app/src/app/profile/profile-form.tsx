@@ -17,6 +17,14 @@ import {
 import { Avatar } from "@/components/avatar";
 import { SavedToast, useSavedToast } from "@/components/toast";
 import PhotoCropModal from "./photo-crop-modal";
+import { errorMessage } from "@/lib/errors";
+
+function friendlyUploadError(err: unknown): string {
+  const message = errorMessage(err, "");
+  if (/row-level security/i.test(message))
+    return "Couldn't save the photo. Please try again.";
+  return "Upload failed. Please try again.";
+}
 
 const inputClass =
   "min-h-[44px] w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-base outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/30";
@@ -40,11 +48,14 @@ export default function ProfileForm() {
   // uploads
   const [uploadingQr, setUploadingQr] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [qrError, setQrError] = useState<string | null>(null);
+  const [blockError, setBlockError] = useState<string | null>(null);
 
   // save account
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [savingAccount, setSavingAccount] = useState(false);
   const [accountMsg, setAccountMsg] = useState<string | null>(null);
   const [accountError, setAccountError] = useState<string | null>(null);
@@ -90,7 +101,7 @@ export default function ProfileForm() {
   async function handleQrFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    setUploadError(null);
+    setQrError(null);
     setUploadingQr(true);
     try {
       const p = await getMyProfile();
@@ -114,9 +125,7 @@ export default function ProfileForm() {
       setProfile({ ...p, duitnow_qr_path: path });
       showToast("Saved ✓");
     } catch (err) {
-      setUploadError(
-        err instanceof Error ? err.message : "Upload failed. Please try again.",
-      );
+      setQrError(friendlyUploadError(err));
     } finally {
       setUploadingQr(false);
       if (qrRef.current) qrRef.current.value = "";
@@ -127,12 +136,11 @@ export default function ProfileForm() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (photoRef.current) photoRef.current.value = "";
-    setUploadError(null);
     setCropImage(URL.createObjectURL(file));
   }
 
   async function uploadCroppedPhoto(cropped: Blob) {
-    setUploadError(null);
+    setPhotoError(null);
     setUploadingPhoto(true);
     try {
       const p = await getMyProfile();
@@ -152,9 +160,7 @@ export default function ProfileForm() {
       showToast("Saved ✓");
       router.refresh();
     } catch (err) {
-      setUploadError(
-        err instanceof Error ? err.message : "Upload failed. Please try again.",
-      );
+      setPhotoError(friendlyUploadError(err));
     } finally {
       setUploadingPhoto(false);
     }
@@ -196,7 +202,7 @@ export default function ProfileForm() {
       router.refresh();
     } catch (err) {
       setProfileError(
-        err instanceof Error ? err.message : "Could not save. Please try again.",
+        errorMessage(err, "Could not save. Please try again."),
       );
     } finally {
       setSavingProfile(false);
@@ -215,6 +221,10 @@ export default function ProfileForm() {
       setAccountError("Password must be at least 8 characters.");
       return;
     }
+    if (password !== confirmPassword) {
+      setAccountError("Passwords don't match.");
+      return;
+    }
     setSavingAccount(true);
     try {
       const supabase = createClient();
@@ -229,6 +239,7 @@ export default function ProfileForm() {
           showToast("Saved ✓");
           setAccountMsg("Saved! You can now log in with this email on any phone.");
           setPassword("");
+          setConfirmPassword("");
           return;
         }
         if (/rate limit/i.test(message)) {
@@ -243,9 +254,10 @@ export default function ProfileForm() {
       showToast("Saved ✓");
       setAccountMsg("Saved! You can now log in with this email on any phone.");
       setPassword("");
+      setConfirmPassword("");
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : "Could not save. Please try again.";
+        errorMessage(err, "Could not save. Please try again.");
       setAccountError(
         /already registered|already been registered/i.test(message)
           ? "This email is already registered. Try logging in with it instead."
@@ -260,26 +272,39 @@ export default function ProfileForm() {
 
   async function logout() {
     setLoggingOut(true);
+    let signedOut = false;
     try {
       const supabase = createClient();
       const { data: userData } = await supabase.auth.getUser();
-      const isAnonymous = !userData.user?.email;
+      const user = userData.user;
+      // "saved" = has an email or is a full (non-anonymous) account
+      const saved = Boolean(user?.email) || user?.is_anonymous === false;
       if (
-        isAnonymous &&
+        !saved &&
         !window.confirm(
           "You haven't saved this account with an email. If you log out, you can't get back into it. Log out anyway?",
         )
       ) {
+        // Cancel: do nothing at all.
         setLoggingOut(false);
         return;
       }
       await unsubscribeForLogout();
       await supabase.auth.signOut();
+      signedOut = true;
     } catch {
-      // logout must continue even if push cleanup or signOut fails
-    } finally {
+      // push cleanup or signOut may fail; only navigate if signed out
+      if (!signedOut) {
+        const supabase = createClient();
+        const { data: userData } = await supabase.auth.getUser();
+        signedOut = !userData.user;
+      }
+    }
+    if (signedOut) {
       router.replace("/onboarding");
       router.refresh();
+    } else {
+      setLoggingOut(false);
     }
   }
 
@@ -291,7 +316,7 @@ export default function ProfileForm() {
       .eq("blocker_id", profile!.id)
       .eq("blocked_id", blockedId);
     if (error) {
-      setUploadError("Could not unblock. Please try again.");
+      setBlockError("Could not unblock. Please try again.");
       return;
     }
     setBlocked((prev) => prev.filter((b) => b.blocked_id !== blockedId));
@@ -434,6 +459,7 @@ export default function ProfileForm() {
               ? "Replace photo"
               : "Upload photo"}
         </label>
+        {photoError && <p className="mt-2 text-sm text-red-600">{photoError}</p>}
       </div>
 
       {/* DuitNow QR */}
@@ -468,6 +494,7 @@ export default function ProfileForm() {
               ? "Replace QR image"
               : "Upload QR image"}
         </label>
+        {qrError && <p className="mt-2 text-sm text-red-600">{qrError}</p>}
       </div>
 
       {/* Save account */}
@@ -501,6 +528,15 @@ export default function ProfileForm() {
             placeholder="Password (min 8 characters)"
             autoComplete="new-password"
           />
+          <input
+            id="account-confirm-password"
+            type="password"
+            className={inputClass}
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            placeholder="Confirm password"
+            autoComplete="new-password"
+          />
         </div>
         {accountMsg && (
           <p className="mt-2 rounded-xl bg-green-50 px-3 py-2 text-sm text-green-800">
@@ -520,6 +556,7 @@ export default function ProfileForm() {
       {/* Blocked users */}
       <div className="card-v3 p-4">
         <p className="font-bold">Blocked users</p>
+        {blockError && <p className="mt-1 text-sm text-red-600">{blockError}</p>}
         {blocked.length === 0 ? (
           <p className="mt-2 text-sm text-gray-500">You haven&apos;t blocked anyone.</p>
         ) : (
@@ -546,7 +583,6 @@ export default function ProfileForm() {
         )}
       </div>
 
-      {uploadError && <p className="text-sm text-red-600">{uploadError}</p>}
 
       <p className="text-center text-sm">
         Need help?{" "}

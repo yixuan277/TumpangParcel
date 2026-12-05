@@ -13,9 +13,27 @@ export default function OnboardingForm() {
   const [kolej, setKolej] = useState<string>("");
   const [block, setBlock] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
+  const [phoneTaken, setPhoneTaken] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  async function checkPhoneAccount() {
+    const normalized = normalizePhone(whatsapp);
+    if (!normalized) return false;
+    try {
+      const supabase = createClient();
+      const { data } = await supabase.rpc("phone_has_account", {
+        p_phone: whatsapp,
+      });
+      const taken = data === true;
+      setPhoneTaken(taken);
+      return taken;
+    } catch {
+      setPhoneTaken(false); // fail open: never block sign-up on a check error
+      return false;
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -30,6 +48,12 @@ export default function OnboardingForm() {
     }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
+
+    const taken = await checkPhoneAccount();
+    if (taken) {
+      setSaving(false);
+      return;
+    }
 
     setSaving(true);
     setFormError(null);
@@ -123,13 +147,26 @@ export default function OnboardingForm() {
           id="whatsapp"
           className={inputClass}
           value={whatsapp}
-          onChange={(e) => setWhatsapp(e.target.value)}
+          onChange={(e) => {
+            setWhatsapp(e.target.value);
+            setPhoneTaken(false);
+          }}
+          onBlur={checkPhoneAccount}
           placeholder="012-345 6789"
           inputMode="tel"
           autoComplete="tel"
         />
         {errors.whatsapp && (
           <p className="mt-1 text-sm text-red-600">{errors.whatsapp}</p>
+        )}
+        {phoneTaken && (
+          <p className="mt-1 text-sm text-amber-700">
+            This number already has an account. Press{" "}
+            <a href="/login" className="font-bold underline">
+              Log in
+            </a>
+            .
+          </p>
         )}
       </div>
 
@@ -141,7 +178,7 @@ export default function OnboardingForm() {
 
       <button
         type="submit"
-        disabled={saving}
+        disabled={saving || phoneTaken}
         className="mt-2 min-h-[52px] w-full rounded-full bg-teal-700 text-base font-bold text-white disabled:opacity-60"
       >
         {saving ? "Saving…" : "Start tumpang-ing"}
