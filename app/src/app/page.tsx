@@ -61,7 +61,7 @@ async function Hero() {
     .limit(50);
 
   const list = (parcels ?? []) as Parcel[];
-  const active = list.find(
+  const active = list.filter(
     (p) =>
       p.status === "OPEN" ||
       p.status === "ACCEPTED" ||
@@ -69,7 +69,12 @@ async function Hero() {
       (p.status === "DELIVERED" && p.tip_rm > 0 && !p.tip_paid),
   );
 
-  return <HomeHero parcel={active ?? null} />;
+  return (
+    <HomeHero
+      parcel={active[0] ?? null}
+      moreCount={Math.max(0, active.length - 1)}
+    />
+  );
 }
 
 async function Stats() {

@@ -24,7 +24,13 @@ function stepIndex(p: Parcel): number {
 }
 
 /** Gradient hero for the user's active parcel (or an empty CTA). */
-export function HomeHero({ parcel }: { parcel: Parcel | null }) {
+export function HomeHero({
+  parcel,
+  moreCount = 0,
+}: {
+  parcel: Parcel | null;
+  moreCount?: number;
+}) {
   if (!parcel) {
     return (
       <Link
@@ -112,6 +118,11 @@ export function HomeHero({ parcel }: { parcel: Parcel | null }) {
         <span className="flex items-center gap-1 text-[11px] opacity-90">
           <MapPin size={12} aria-hidden /> Tap to track
         </span>
+        {moreCount > 0 ? (
+          <Link href="/parcels" className="text-[11px] font-bold underline">
+            +{moreCount} more
+          </Link>
+        ) : null}
         <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/20">
           <ChevronRight size={18} aria-hidden />
         </span>
