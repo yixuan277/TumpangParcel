@@ -24,7 +24,13 @@ function stepIndex(p: Parcel): number {
 }
 
 /** Gradient hero for the user's active parcel (or an empty CTA). */
-export function HomeHero({ parcel }: { parcel: Parcel | null }) {
+export function HomeHero({
+  parcel,
+  moreCount = 0,
+}: {
+  parcel: Parcel | null;
+  moreCount?: number;
+}) {
   if (!parcel) {
     return (
       <Link
@@ -54,6 +60,7 @@ export function HomeHero({ parcel }: { parcel: Parcel | null }) {
   const label = STEPS[current];
 
   return (
+    <div className="flex flex-col">
     <Link
       href={`/parcel/${parcel.id}`}
       className="hero-gradient relative block overflow-hidden rounded-3xl p-[18px] text-white"
@@ -117,6 +124,15 @@ export function HomeHero({ parcel }: { parcel: Parcel | null }) {
         </span>
       </div>
     </Link>
+      {moreCount > 0 && (
+        <Link
+          href="/parcels"
+          className="mt-2 self-end text-sm text-primary underline"
+        >
+          +{moreCount} more requests →
+        </Link>
+      )}
+    </div>
   );
 }
 

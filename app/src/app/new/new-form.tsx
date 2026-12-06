@@ -58,7 +58,7 @@ export default function NewRequestForm() {
 
   // Default the drop-off kolej to the user's own (loaded once).
   const [profileLoaded, setProfileLoaded] = useState<Profile | null>(null);
-  const [activeRequest, setActiveRequest] = useState<Parcel | null>(null);
+  const [activeRequests, setActiveRequests] = useState<Parcel[]>([]);
   const [checkedActive, setCheckedActive] = useState(false);
   useEffect(() => {
     let cancelled = false;
@@ -76,8 +76,8 @@ export default function NewRequestForm() {
             .eq("owner_id", p.id)
             .in("status", ["OPEN", "ACCEPTED", "COLLECTED"])
             .order("created_at", { ascending: false })
-            .limit(1);
-          if (!cancelled) setActiveRequest(((data ?? [])[0] as Parcel) ?? null);
+            .limit(5);
+          if (!cancelled) setActiveRequests((data ?? []) as Parcel[]);
         }
       }
       if (!cancelled) setCheckedActive(true);
@@ -280,15 +280,15 @@ export default function NewRequestForm() {
     }
   }
 
-  if (checkedActive && activeRequest) {
+  if (checkedActive && activeRequests.length >= 5) {
     return (
       <div className="card-v3 p-5">
         <p className="text-base">
-          You already have an active request. You can post a new one after
-          it&apos;s delivered.
+          You already have 5 active requests. You can post a new one after one
+          is delivered.
         </p>
         <Link
-          href={`/parcel/${activeRequest.id}`}
+          href="/parcels"
           className="mt-4 flex min-h-[52px] items-center justify-center rounded-full bg-teal-700 text-base font-bold text-white"
         >
           View my request
@@ -304,6 +304,13 @@ export default function NewRequestForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+      {checkedActive && activeRequests.length > 0 && (
+        <p className="text-xs text-gray-500">
+          You have {activeRequests.length} active request(s). Tip: if your new
+          parcel goes to the same place, you can add it to your existing request
+          next time with &quot;+ Add another parcel&quot;.
+        </p>
+      )}
       <div className="card-v3 p-4">
         <h2 className="mb-1 text-sm font-bold uppercase tracking-wide text-gray-500">
           1 · Screenshot (optional)
