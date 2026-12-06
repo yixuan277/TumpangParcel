@@ -187,6 +187,12 @@ begin
       update parcels
       set status = 'ACCEPTED', runner_id = v_bot, accepted_at = now()
       where id = p_parcel_id and status = 'OPEN';
+      -- the notify trigger skips the caller (= owner), so alert the owner here
+      if found then  -- only alert if the update really happened
+        insert into notifications (user_id, parcel_id, kind, message)
+        values (v_owner_id, p_parcel_id, 'ACCEPTED',
+                (select name from profiles where id = v_bot) || ' accepted your pickup request');
+      end if;
       return 'ACCEPTED';
     end if;
     return 'OPEN';
@@ -196,6 +202,11 @@ begin
     update parcels
     set status = 'COLLECTED', collected_at = now()
     where id = p_parcel_id and status = 'ACCEPTED' and runner_id = v_bot;
+    if found then  -- only alert if the update really happened
+      insert into notifications (user_id, parcel_id, kind, message)
+      values (v_owner_id, p_parcel_id, 'COLLECTED',
+              (select name from profiles where id = v_bot) || ' collected your parcel');
+    end if;
     return 'COLLECTED';
 
   elsif v_status = 'COLLECTED' and v_runner_id = v_bot
@@ -204,6 +215,10 @@ begin
     set status = 'DELIVERED', delivered_at = now(),
         dropoff_photo_path = 'demo:sample'
     where id = p_parcel_id and status = 'COLLECTED' and runner_id = v_bot;
+    if found then  -- only alert if the update really happened
+      insert into notifications (user_id, parcel_id, kind, message)
+      values (v_owner_id, p_parcel_id, 'DELIVERED', 'Your parcel was delivered, please tip');
+    end if;
     return 'DELIVERED';
   end if;
 
