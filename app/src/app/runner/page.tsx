@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import RunnerBoard from "./runner-board";
 import { ProfileAvatarLink } from "@/components/profile-avatar-link";
 import { TabBar } from "@/components/tab-bar";
+import { DemoBar } from "@/components/demo-bar";
 
 async function Board() {
   const supabase = await createClient();
@@ -13,7 +14,7 @@ async function Board() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("kolej")
+    .select("*")
     .eq("id", uid)
     .maybeSingle();
   if (!profile) redirect("/onboarding");
@@ -33,11 +34,14 @@ async function Board() {
     .order("accepted_at", { ascending: false });
 
   return (
-    <RunnerBoard
-      initialOpen={(open ?? []) as never[]}
-      initialActive={(active ?? []) as never[]}
-      myUserId={uid}
-    />
+    <>
+      <DemoBar profile={profile as never} />
+      <RunnerBoard
+        initialOpen={(open ?? []) as never[]}
+        initialActive={(active ?? []) as never[]}
+        myUserId={uid}
+      />
+    </>
   );
 }
 

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
 import { ensureSession } from "@/lib/auth";
 import { normalizePhone } from "@/lib/phone";
-import { KOLEJ_OPTIONS } from "@/lib/types";
+import { KOLEJ_OPTIONS, DEMO_KOLEJ } from "@/lib/types";
 
 export default function OnboardingForm() {
   const router = useRouter();
@@ -116,7 +116,7 @@ export default function OnboardingForm() {
           <option value="" disabled>
             Select your kolej
           </option>
-          {KOLEJ_OPTIONS.map((k) => (
+          {KOLEJ_OPTIONS.filter((k) => k !== DEMO_KOLEJ).map((k) => (
             <option key={k} value={k}>
               {k}
             </option>

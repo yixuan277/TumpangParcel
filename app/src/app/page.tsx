@@ -5,6 +5,7 @@ import { MapPin, Package, Footprints } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile, Parcel } from "@/lib/types";
 import { NotificationBell } from "@/components/notification-bell";
+import { DemoBar } from "@/components/demo-bar";
 import { ProfileAvatarLink } from "@/components/profile-avatar-link";
 import { TabBar } from "@/components/tab-bar";
 import { HomeHero } from "@/components/home-hero";
@@ -32,19 +33,24 @@ async function Greeting() {
   if (!me) redirect("/onboarding");
 
   return (
-    <div className="flex items-center justify-between">
-      <div className="flex items-center">
-        <ProfileAvatarLink size={42} />
-        <div className="ml-3">
-          <b className="block text-base font-bold">Hi, {firstName(me.profile.name)}</b>
-          <span className="flex items-center gap-1 text-xs text-ink-2">
-            <MapPin size={12} aria-hidden />
-            {me.profile.kolej}
-          </span>
+    <>
+      <DemoBar profile={me.profile} />
+      <div className="flex items-center justify-between">
+        <div className="flex items-center">
+          <ProfileAvatarLink size={42} />
+          <div className="ml-3">
+            <b className="block text-base font-bold">
+              Hi, {firstName(me.profile.name)}
+            </b>
+            <span className="flex items-center gap-1 text-xs text-ink-2">
+              <MapPin size={12} aria-hidden />
+              {me.profile.kolej}
+            </span>
+          </div>
         </div>
+        <NotificationBell />
       </div>
-      <NotificationBell />
-    </div>
+    </>
   );
 }
 

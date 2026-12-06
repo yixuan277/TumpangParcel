@@ -383,7 +383,10 @@ export default function ProfileForm() {
     return <p className="text-sm text-gray-500">Loading…</p>;
   }
 
-  const kolejOptions = KOLEJ_OPTIONS as readonly string[];
+  const isDemoProfile = profile.kolej === DEMO_KOLEJ;
+  const kolejOptions = isDemoProfile
+    ? ([] as readonly string[])
+    : (KOLEJ_OPTIONS.filter((k) => k !== DEMO_KOLEJ) as readonly string[]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -428,6 +431,9 @@ export default function ProfileForm() {
               <label htmlFor="edit-kolej" className="mb-1 block text-sm font-semibold">
                 Kolej
               </label>
+              {isDemoProfile ? (
+                <input className={inputClass} value="Demo Kolej" readOnly disabled />
+              ) : (
               <select
                 id="edit-kolej"
                 className={inputClass}
@@ -443,6 +449,7 @@ export default function ProfileForm() {
                   </option>
                 ))}
               </select>
+              )}
               {kolej === DEMO_KOLEJ && (
                 <p className="mt-1 text-xs text-gray-500">
                   Demo mode: you practise with sample parcels. Pick your real kolej
@@ -553,7 +560,8 @@ export default function ProfileForm() {
         {qrError && <p className="mt-2 text-sm text-red-600">{qrError}</p>}
       </div>
 
-      {/* Save account */}
+      {/* Save account — hidden for demo users */}
+      {!isDemoProfile && (
       <div className="card-v3 p-4">
         <p className="font-bold">Save my account</p>
         {currentEmail ? (
@@ -682,6 +690,7 @@ export default function ProfileForm() {
           </>
         )}
       </div>
+      )}
 
       {/* Blocked users */}
       <div className="card-v3 p-4">
