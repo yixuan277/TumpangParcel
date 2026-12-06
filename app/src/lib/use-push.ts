@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/browser";
+import { errorMessage } from "@/lib/errors";
 
 export type PushState =
   | "loading"
@@ -102,43 +103,11 @@ export function usePush() {
       }
       if (permission !== "granted") return;
 
-      const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
-      if (!vapidKey) {
-        setState("missing-key");
-        return;
-      }
-
-      const reg = await navigator.serviceWorker.register("/sw.js");
-      await navigator.serviceWorker.ready;
-      const existing = await reg.pushManager.getSubscription();
-      const sub =
-        existing ??
-        (await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: vapidKey,
-        }));
-
-      const json = sub.toJSON();
-      if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) {
-        throw new Error("Could not read the subscription.");
-      }
-
-      const supabase = createClient();
-      const { data: userData } = await supabase.auth.getUser();
-      if (!userData.user) throw new Error("Not signed in.");
-
-      const { error: rpcError } = await supabase.rpc("register_push", {
-        p_endpoint: json.endpoint,
-        p_p256dh: json.keys.p256dh,
-        p_auth: json.keys.auth,
-      });
-      if (rpcError) throw rpcError;
-
+      const ok = await ensurePushSubscription();
+      if (!ok) throw new Error("Could not turn on notifications.");
       setState("on");
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not turn on notifications.",
-      );
+      setError(errorMessage(err, "Could not turn on notifications."));
     } finally {
       setBusy(false);
     }
@@ -197,4 +166,82 @@ export async function unsubscribeForLogout(): Promise<void> {
     cleanup.catch(() => {}),
     new Promise<void>((resolve) => setTimeout(resolve, 3000)),
   ]);
+}
+
+/** Check whether Web Push is supported and the VAPID key is configured. */
+function pushSupported(): boolean {
+  if (
+    typeof process === "undefined" ||
+    !process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
+  ) {
+    return false;
+  }
+  if (typeof window === "undefined") return false;
+  return "serviceWorker" in navigator && "PushManager" in window;
+}
+
+/**
+ * Register /sw.js, wait for ready (3s safety timeout), get or create the
+ * push subscription and save it via the register_push RPC.
+ * Does NOT request permission — callers must have "granted" already.
+ */
+async function ensurePushSubscription(): Promise<boolean> {
+  const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+  if (!vapidKey) return false;
+
+  const regPromise = navigator.serviceWorker.register("/sw.js").then(async () => {
+    // serviceWorker.ready hangs when registration is slow; guard with a timeout
+    return Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error("Service worker timeout")), 3000),
+      ),
+    ]);
+  });
+
+  const reg = await regPromise;
+  const existing = await reg.pushManager.getSubscription();
+  const sub =
+    existing ??
+    (await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: vapidKey,
+    }));
+
+  const json = sub.toJSON();
+  if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) {
+    throw new Error("Could not read the subscription.");
+  }
+
+  const supabase = createClient();
+  const { data: userData } = await supabase.auth.getUser();
+  if (!userData.user) throw new Error("Not signed in.");
+
+  const { error: rpcError } = await supabase.rpc("register_push", {
+    p_endpoint: json.endpoint,
+    p_p256dh: json.keys.p256dh,
+    p_auth: json.keys.auth,
+  });
+  if (rpcError) throw rpcError;
+  return true;
+}
+
+/**
+ * Silent auto re-subscribe: only when push is supported, the VAPID key is
+ * configured and permission is already "granted". NEVER requests permission.
+ * Swallows all errors (warn only); resolves within ~3s worst case.
+ */
+export async function resubscribeIfAllowed(): Promise<void> {
+  try {
+    if (!pushSupported()) return;
+    if (typeof Notification === "undefined") return;
+    if (Notification.permission !== "granted") return;
+    const ok = await Promise.race([
+      ensurePushSubscription(),
+      new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 3000)),
+    ]);
+    if (!ok) console.warn("Push auto re-subscribe timed out or failed");
+  } catch (err) {
+    console.warn("Push auto re-subscribe skipped:", err);
+  }
 }

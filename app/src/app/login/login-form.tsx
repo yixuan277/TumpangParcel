@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
+import { resubscribeIfAllowed } from "@/lib/use-push";
 
 const inputClass =
   "min-h-[44px] w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-base outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-700/30";
@@ -47,7 +48,12 @@ export default function LoginForm() {
         }
         return;
       }
-      if (data.user) router.replace("/");
+      if (data.user) {
+        // restore push silently if permission was already granted (≤3s)
+        const resub = resubscribeIfAllowed();
+        await Promise.race([resub, new Promise((r) => setTimeout(r, 3000))]);
+        router.replace("/");
+      }
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Could not log in. Please try again.",
