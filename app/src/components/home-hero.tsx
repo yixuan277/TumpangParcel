@@ -92,7 +92,10 @@ export function HomeHero({
           const done = i < current;
           const now = i === current;
           return (
-            <span key={s} className="flex items-center">
+            <span
+              key={s}
+              className={i < STEPS.length - 1 ? "flex flex-1 items-center" : "flex-none"}
+            >
               <span
                 className={`h-3.5 w-3.5 flex-none rounded-full border-2 ${
                   now
@@ -119,11 +122,7 @@ export function HomeHero({
                 ? "right-0"
                 : { 1: "left-[33.333%]", 2: "left-[66.667%]" }[i] ?? "";
           const alignment =
-            i === 0
-              ? ""
-              : i === STEPS.length - 1
-                ? "-translate-x-full"
-                : "-translate-x-1/2";
+            i === 0 ? "" : i === STEPS.length - 1 ? "" : "-translate-x-1/2";
           return (
             <span
               key={s}
