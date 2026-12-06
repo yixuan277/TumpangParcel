@@ -151,7 +151,11 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
           </p>
         )}
 
-      <NextStepBanner parcel={p} isOwner={isOwner} />
+      <NextStepBanner
+        parcel={p}
+        isOwner={isOwner}
+        isDemo={p.kolej === DEMO_KOLEJ}
+      />
 
       {isOwner &&
         p.kolej === DEMO_KOLEJ &&
@@ -159,6 +163,7 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
         p.status !== "CANCELLED" && <DemoBotStepper parcel={p} />}
 
       {isOwner &&
+        p.kolej !== DEMO_KOLEJ &&
         (p.status === "ACCEPTED" ||
           p.status === "COLLECTED" ||
           p.status === "DELIVERED") && <RunnerCard parcel={p} />}
@@ -190,6 +195,7 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
           parcel={p}
           isOwner={isOwner}
           myName={myProfile?.name ?? ""}
+          isDemo={p.kolej === DEMO_KOLEJ}
         />
       )}
 
@@ -200,6 +206,7 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
           parcelId={p.id}
           dropoffLocation={p.dropoff_location}
           ownerWhatsapp={(await counterpartWhatsapp(supabase, p.id)) ?? ""}
+          isDemo={p.kolej === DEMO_KOLEJ}
         />
       )}
 
@@ -247,6 +254,7 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
           non-participants. CANCELLED parcels need get_counterpart to
           succeed, otherwise it stays hidden. */}
       {(isOwner || isRunner) &&
+        p.kolej !== DEMO_KOLEJ &&
         ["ACCEPTED", "COLLECTED", "DELIVERED", "CANCELLED"].includes(p.status) &&
         p.status !== "OPEN" &&
         p.runner_id !== null && (

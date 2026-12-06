@@ -21,10 +21,12 @@ export function AcceptedSection({
   parcel,
   isOwner,
   myName,
+  isDemo = false,
 }: {
   parcel: Parcel;
   isOwner: boolean;
   myName: string;
+  isDemo?: boolean;
 }) {
   const [counterpart, setCounterpart] = useState<Counterpart | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -50,6 +52,11 @@ export function AcceptedSection({
       )}
       {counterpart && isOwner && (
         <>
+          {isDemo && (
+            <p className="text-xs text-ink-2">
+              WhatsApp is turned off in demo mode.
+            </p>
+          )}
           <OwnerAcceptedActions parcelId={parcel.id} />
         </>
       )}
@@ -89,6 +96,7 @@ export function AcceptedSection({
             parcelId={parcel.id}
             ownerName={counterpart.name}
             ownerWhatsapp={counterpart.whatsapp}
+            isDemo={isDemo}
           />
         </>
       )}

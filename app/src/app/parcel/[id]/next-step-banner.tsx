@@ -31,11 +31,16 @@ export function nextStep(p: Parcel, isOwner: boolean): string | null {
 export function NextStepBanner({
   parcel,
   isOwner,
+  isDemo = false,
 }: {
   parcel: Parcel;
   isOwner: boolean;
+  isDemo?: boolean;
 }) {
-  const step = nextStep(parcel, isOwner);
+  let step = nextStep(parcel, isOwner);
+  if (isDemo && parcel.status === "DELIVERED" && !parcel.tip_paid) {
+    step = "Next: tap Mark tip paid to finish the demo.";
+  }
   if (!step) return null;
   return (
     <p
