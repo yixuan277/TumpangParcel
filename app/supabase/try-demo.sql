@@ -157,7 +157,7 @@ declare
   v_collected_at timestamptz;
   v_bot uuid;
 begin
-  select id, kolej, status, runner_id, accepted_at, collected_at
+  select owner_id, kolej, status, runner_id, accepted_at, collected_at
   into v_owner_id, v_kolej, v_status, v_runner_id, v_accepted_at, v_collected_at
   from parcels
   where id = p_parcel_id;
