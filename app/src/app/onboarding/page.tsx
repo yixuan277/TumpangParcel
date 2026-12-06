@@ -1,4 +1,5 @@
 import OnboardingRules from "./onboarding-rules";
+import TryDemoButton from "./try-demo-button";
 import OnboardingForm from "./onboarding-form";
 
 export const metadata = { title: "Welcome — TumpangParcel" };
@@ -15,6 +16,7 @@ export default function OnboardingPage() {
         </div>
         <OnboardingForm />
       </OnboardingRules>
+      <TryDemoButton />
       <p className="text-center text-sm">
         Already have an account?{" "}
         <a href="/login" className="font-semibold text-teal-700 underline">

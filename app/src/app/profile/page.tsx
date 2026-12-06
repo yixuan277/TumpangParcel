@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import type { Profile } from "@/lib/types";
 import ProfileForm from "./profile-form";
+import { DemoBar } from "@/components/demo-bar";
 import { TabBar } from "@/components/tab-bar";
 
 async function Gate() {
@@ -10,12 +12,16 @@ async function Gate() {
   if (!userData.user) redirect("/onboarding");
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id")
+    .select("*")
     .eq("id", userData.user.id)
     .maybeSingle();
   if (!profile) redirect("/onboarding");
+  const p = profile as Profile;
   return (
-    <ProfileForm />
+    <>
+      <DemoBar profile={p} />
+      <ProfileForm />
+    </>
   );
 }
 

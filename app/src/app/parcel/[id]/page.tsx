@@ -13,7 +13,9 @@ import { TipReceivedButton } from "./tip-received-button";
 import { CounterpartReportButton } from "./counterpart-report-button";
 import { AutoRefresh } from "./auto-refresh";
 import { NextStepBanner } from "./next-step-banner";
+import { DemoBotStepper } from "./demo-bot-stepper";
 import { RunnerCard } from "./runner-card";
+import { DemoTipPaidButton } from "./demo-tip-paid-button";
 import { ParcelToast } from "./parcel-toast";
 
 async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
@@ -152,6 +154,11 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
       <NextStepBanner parcel={p} isOwner={isOwner} />
 
       {isOwner &&
+        p.kolej === DEMO_KOLEJ &&
+        p.status !== "DELIVERED" &&
+        p.status !== "CANCELLED" && <DemoBotStepper parcel={p} />}
+
+      {isOwner &&
         (p.status === "ACCEPTED" ||
           p.status === "COLLECTED" ||
           p.status === "DELIVERED") && <RunnerCard parcel={p} />}
@@ -216,6 +223,7 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
           tipRm={p.tip_rm}
           tipPaid={p.tip_paid}
           runnerName={(await counterpartName(supabase, p.id)) ?? "your runner"}
+          isDemo={p.kolej === DEMO_KOLEJ}
         />
       )}
       {p.status === "DELIVERED" && isRunner && (
@@ -279,12 +287,14 @@ async function OwnerDelivered({
   tipRm,
   tipPaid,
   runnerName,
+  isDemo,
 }: {
   parcelId: string;
   path: string | null;
   tipRm: number;
   tipPaid: boolean;
   runnerName: string;
+  isDemo: boolean;
 }) {
   const supabase = await createClient();
   let qrUrl: string | null = null;
@@ -301,7 +311,9 @@ async function OwnerDelivered({
   }
 
   let photoUrl: string | null = null;
-  if (path) {
+  if (path === "demo:sample") {
+    photoUrl = "/demo/sample-dropoff.jpg";
+  } else if (path) {
     const { data } = await supabase.storage
       .from("dropoff-photos")
       .createSignedUrl(path, 600);
@@ -326,7 +338,12 @@ async function OwnerDelivered({
             </>
           )}
         </p>
-        {qrUrl ? (
+        {isDemo && (
+          <p className="mt-3 text-sm text-amber-800">
+            Demo — no real payment. Tap below to see what happens.
+          </p>
+        )}
+        {!isDemo && qrUrl ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -344,6 +361,7 @@ async function OwnerDelivered({
             </a>
           </>
         ) : (
+          !isDemo &&
           tipRm > 0 && (
             <p className="mt-3 text-sm text-amber-800">
               The runner hasn&apos;t added a DuitNow QR yet — pay them another way.
@@ -354,6 +372,9 @@ async function OwnerDelivered({
           <p className="mt-3 text-center text-sm font-bold text-green-700">
             Tip received ✅
           </p>
+        )}
+        {isDemo && !tipPaid && (
+          <DemoTipPaidButton parcelId={parcelId} />
         )}
       </div>
       {photoUrl && (
