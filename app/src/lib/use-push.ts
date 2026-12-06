@@ -66,6 +66,36 @@ function withTimeout(): Promise<PushState> {
   ]);
 }
 
+const OPTOUT_KEY = "tp-push-optout";
+const REGISTERED_KEY = "tp-push-registered";
+
+function setOptOut(v: boolean) {
+  try {
+    if (v) localStorage.setItem(OPTOUT_KEY, "1");
+    else localStorage.removeItem(OPTOUT_KEY);
+  } catch {
+    // storage may be unavailable; ignore
+  }
+}
+
+function isOptedOut(): boolean {
+  try {
+    return localStorage.getItem(OPTOUT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+async function currentUserId(): Promise<string | null> {
+  try {
+    const supabase = createClient();
+    const { data } = await supabase.auth.getUser();
+    return data.user?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
 const IOS_HINT =
   "On iPhone: tap Share, then Add to Home Screen, then open TumpangParcel from your home screen and turn notifications on there.";
 
@@ -105,6 +135,7 @@ export function usePush() {
 
       const ok = await ensurePushSubscription();
       if (!ok) throw new Error("Could not turn on notifications.");
+      setOptOut(false);
       setState("on");
     } catch (err) {
       setError(errorMessage(err, "Could not turn on notifications."));
@@ -129,6 +160,7 @@ export function usePush() {
         if (deleteError) throw deleteError;
         await sub.unsubscribe();
       }
+      setOptOut(true); // user deliberately turned notifications off
       setState("off");
     } catch (err) {
       setError(
@@ -160,6 +192,12 @@ export async function unsubscribeForLogout(): Promise<void> {
     const supabase = createClient();
     await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint);
     await sub.unsubscribe();
+    try {
+      localStorage.removeItem(REGISTERED_KEY); // next account re-registers
+      // NOTE: no opt-out flag here — logging out is not turning push off.
+    } catch {
+      // ignore
+    }
   })();
   // Never let push cleanup block logout for more than 3 seconds.
   await Promise.race([
@@ -223,6 +261,14 @@ async function ensurePushSubscription(): Promise<boolean> {
     p_auth: json.keys.auth,
   });
   if (rpcError) throw rpcError;
+  const uid = await currentUserId();
+  if (uid) {
+    try {
+      localStorage.setItem(REGISTERED_KEY, uid);
+    } catch {
+      // ignore
+    }
+  }
   return true;
 }
 
@@ -236,6 +282,22 @@ export async function resubscribeIfAllowed(): Promise<void> {
     if (!pushSupported()) return;
     if (typeof Notification === "undefined") return;
     if (Notification.permission !== "granted") return;
+    if (isOptedOut()) return; // user turned the toggle off — respect it
+
+    // Already registered for this user? No need to touch the database again.
+    const uid = await currentUserId();
+    if (uid) {
+      try {
+        if (localStorage.getItem(REGISTERED_KEY) === uid) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          const sub = await reg?.pushManager.getSubscription();
+          if (sub) return; // still subscribed — nothing to do
+        }
+      } catch {
+        // fall through and re-register
+      }
+    }
+
     const ok = await Promise.race([
       ensurePushSubscription(),
       new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 3000)),
