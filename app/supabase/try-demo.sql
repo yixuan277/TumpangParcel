@@ -228,3 +228,50 @@ $$;
 
 revoke all on function public.demo_bot_step(uuid) from public, anon;
 grant execute on function public.demo_bot_step(uuid) to authenticated;
+
+-- ---------- 1a) Demo: owner marks tip paid via RPC ----------
+-- RLS doesn't let the owner update a DELIVERED parcel, so this SECURITY
+-- DEFINER function performs the tip_paid flip for demo parcels only.
+create or replace function public.demo_mark_tip_paid(p_parcel_id uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_owner_id uuid;
+  v_kolej text;
+  v_status text;
+  v_tip_paid boolean;
+  v_runner_id uuid;
+  v_bot uuid;
+begin
+  select owner_id, kolej, status, tip_paid, runner_id
+  into v_owner_id, v_kolej, v_status, v_tip_paid, v_runner_id
+  from parcels
+  where id = p_parcel_id;
+
+  if not found then
+    return false;
+  end if;
+
+  select bot_id into v_bot from demo_config where id = 1;
+
+  if v_owner_id = auth.uid()
+     and v_kolej = 'Demo Kolej'
+     and v_status = 'DELIVERED'
+     and v_tip_paid = false
+     and v_bot is not null
+     and v_runner_id = v_bot then
+    update parcels
+    set tip_paid = true
+    where id = p_parcel_id;
+    return true;
+  end if;
+
+  return false;
+end;
+$$;
+
+revoke all on function public.demo_mark_tip_paid(uuid) from public, anon;
+grant execute on function public.demo_mark_tip_paid(uuid) to authenticated;

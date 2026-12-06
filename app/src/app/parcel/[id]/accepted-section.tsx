@@ -21,10 +21,12 @@ export function AcceptedSection({
   parcel,
   isOwner,
   myName,
+  isDemo = false,
 }: {
   parcel: Parcel;
   isOwner: boolean;
   myName: string;
+  isDemo?: boolean;
 }) {
   const [counterpart, setCounterpart] = useState<Counterpart | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -89,6 +91,7 @@ export function AcceptedSection({
             parcelId={parcel.id}
             ownerName={counterpart.name}
             ownerWhatsapp={counterpart.whatsapp}
+            isDemo={isDemo}
           />
         </>
       )}

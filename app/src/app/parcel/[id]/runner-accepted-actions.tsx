@@ -11,12 +11,14 @@ type Props = {
   parcelId: string;
   ownerName: string;
   ownerWhatsapp: string;
+  isDemo?: boolean;
 };
 
 export function RunnerAcceptedActions({
   parcelId,
   ownerName,
   ownerWhatsapp,
+  isDemo = false,
 }: Props) {
   const router = useRouter();
   const [working, setWorking] = useState<string | null>(null);
@@ -56,6 +58,9 @@ export function RunnerAcceptedActions({
 
   const secondary = (
     <>
+      {isDemo ? (
+        <p className="text-xs text-ink-2">WhatsApp is turned off in demo mode.</p>
+      ) : (
       <a
         href={`https://wa.me/${toWaNumber(ownerWhatsapp)}?text=${encodeURIComponent(waText)}`}
         target="_blank"
@@ -64,6 +69,7 @@ export function RunnerAcceptedActions({
       >
         Message {ownerName} on WhatsApp
       </a>
+      )}
       <button
         type="button"
         onClick={() => transition("not-found")}

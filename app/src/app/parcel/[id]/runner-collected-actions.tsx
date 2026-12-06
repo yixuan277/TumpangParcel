@@ -12,12 +12,14 @@ type Props = {
   parcelId: string;
   dropoffLocation: string;
   ownerWhatsapp: string;
+  isDemo?: boolean;
 };
 
 export function RunnerCollectedActions({
   parcelId,
   dropoffLocation,
   ownerWhatsapp,
+  isDemo = false,
 }: Props) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -114,6 +116,9 @@ export function RunnerCollectedActions({
         />
       )}
 
+      {isDemo ? (
+        <p className="text-xs text-ink-2">WhatsApp is turned off in demo mode.</p>
+      ) : (
       <a
         href={`https://wa.me/${toWaNumber(ownerWhatsapp)}?text=${encodeURIComponent(waText)}`}
         target="_blank"
@@ -122,6 +127,7 @@ export function RunnerCollectedActions({
       >
         Message on WhatsApp
       </a>
+      )}
 
       <StickyBar
         primary={
