@@ -94,7 +94,7 @@ export function HomeHero({
           return (
             <span
               key={s}
-              className={i < STEPS.length - 1 ? "flex flex-1 items-center" : "flex-none"}
+              className={i < STEPS.length - 1 ? "flex flex-1 items-center" : "flex flex-none items-center"}
             >
               <span
                 className={`h-3.5 w-3.5 flex-none rounded-full border-2 ${
