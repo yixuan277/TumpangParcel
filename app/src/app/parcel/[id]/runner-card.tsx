@@ -15,7 +15,13 @@ type Counterpart = {
 };
 
 /** OWNER card: "Your runner" with avatar, accepted time and WhatsApp button. */
-export function RunnerCard({ parcel }: { parcel: Parcel }) {
+export function RunnerCard({
+  parcel,
+  isDemo = false,
+}: {
+  parcel: Parcel;
+  isDemo?: boolean;
+}) {
   const [counterpart, setCounterpart] = useState<Counterpart | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -52,14 +58,18 @@ export function RunnerCard({ parcel }: { parcel: Parcel }) {
           </p>
         </div>
       </div>
-      <a
-        href={waHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-3 flex min-h-[44px] items-center justify-center rounded-full bg-green-600 text-sm font-bold text-white"
-      >
-        WhatsApp {counterpart.name}
-      </a>
+      {isDemo ? (
+        <p className="text-xs text-ink-2">WhatsApp is turned off in demo mode.</p>
+      ) : (
+        <a
+          href={waHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 flex min-h-[44px] items-center justify-center rounded-full bg-green-600 text-sm font-bold text-white"
+        >
+          WhatsApp {counterpart.name}
+        </a>
+      )}
     </div>
   );
 }

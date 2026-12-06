@@ -52,11 +52,6 @@ export function AcceptedSection({
       )}
       {counterpart && isOwner && (
         <>
-          {isDemo && (
-            <p className="text-xs text-ink-2">
-              WhatsApp is turned off in demo mode.
-            </p>
-          )}
           <OwnerAcceptedActions parcelId={parcel.id} />
         </>
       )}

@@ -16,14 +16,16 @@ export function DemoTipPaidButton({ parcelId }: { parcelId: string }) {
     setError(null);
     try {
       const supabase = createClient();
-      const { error } = await supabase
-        .from("parcels")
-        .update({ tip_paid: true })
-        .eq("id", parcelId)
-        .eq("status", "DELIVERED")
-        .eq("tip_paid", false);
+      const { data, error } = await supabase.rpc("demo_mark_tip_paid", {
+        p_parcel_id: parcelId,
+      });
       if (error) throw error;
-      router.refresh();
+      if (!data) {
+        setError("Could not update. Please try again.");
+        setWorking(false);
+        return;
+      }
+      router.refresh(); // tip_paid flips; keep button state until rerender
     } catch (err) {
       setError(errorMessage(err, "Could not update. Please try again."));
       setWorking(false);

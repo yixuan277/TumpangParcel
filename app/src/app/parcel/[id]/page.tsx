@@ -163,10 +163,11 @@ async function ParcelContent({ params }: { params: Promise<{ id: string }> }) {
         p.status !== "CANCELLED" && <DemoBotStepper parcel={p} />}
 
       {isOwner &&
-        p.kolej !== DEMO_KOLEJ &&
         (p.status === "ACCEPTED" ||
           p.status === "COLLECTED" ||
-          p.status === "DELIVERED") && <RunnerCard parcel={p} />}
+          p.status === "DELIVERED") && (
+          <RunnerCard parcel={p} isDemo={p.kolej === DEMO_KOLEJ} />
+        )}
 
       {isOwner && p.status === "OPEN" && (
         <>
