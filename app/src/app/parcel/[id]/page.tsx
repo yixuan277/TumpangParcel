@@ -308,15 +308,20 @@ async function OwnerDelivered({
   const supabase = await createClient();
   let qrUrl: string | null = null;
 
-  const { data: counterpart } = await supabase.rpc("get_counterpart", {
-    p_parcel_id: parcelId,
-  });
-  const qrPath = counterpart?.[0]?.duitnow_qr_path ?? null;
-  if (qrPath) {
-    const { data } = await supabase.storage
-      .from("duitnow-qr")
-      .createSignedUrl(qrPath, 600);
-    qrUrl = data?.signedUrl ?? null;
+  if (isDemo) {
+    // demo parcels show the sample QR through the same UI as real ones
+    qrUrl = "/demo/sample-tip-qr.png";
+  } else {
+    const { data: counterpart } = await supabase.rpc("get_counterpart", {
+      p_parcel_id: parcelId,
+    });
+    const qrPath = counterpart?.[0]?.duitnow_qr_path ?? null;
+    if (qrPath) {
+      const { data } = await supabase.storage
+        .from("duitnow-qr")
+        .createSignedUrl(qrPath, 600);
+      qrUrl = data?.signedUrl ?? null;
+    }
   }
 
   let photoUrl: string | null = null;
@@ -352,7 +357,7 @@ async function OwnerDelivered({
             Demo — no real payment. Tap below to see what happens.
           </p>
         )}
-        {!isDemo && qrUrl ? (
+        {qrUrl ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
