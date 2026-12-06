@@ -86,13 +86,13 @@ export function HomeHero({
         {parcel.tip_rm > 0 ? formatTip(parcel.tip_rm) : "Free"}
       </small>
 
-      {/* progress line */}
-      <div className="mx-[2px] mt-[18px] flex items-center">
+      {/* progress line — dots at 0%, 33.3%, 66.7%, 100% */}
+      <div className="mt-[18px] flex items-center">
         {STEPS.map((s, i) => {
           const done = i < current;
           const now = i === current;
           return (
-            <span key={s} className="flex flex-1 items-center">
+            <span key={s} className="flex items-center">
               <span
                 className={`h-3.5 w-3.5 flex-none rounded-full border-2 ${
                   now
@@ -109,10 +109,30 @@ export function HomeHero({
           );
         })}
       </div>
-      <div className="flex justify-between text-[10.5px] opacity-90">
-        {STEPS.map((s) => (
-          <span key={s}>{s}</span>
-        ))}
+      {/* labels positioned under their own dots */}
+      <div className="relative mt-1 h-4">
+        {STEPS.map((s, i) => {
+          const position =
+            i === 0
+              ? "left-0"
+              : i === STEPS.length - 1
+                ? "right-0"
+                : { 1: "left-[33.333%]", 2: "left-[66.667%]" }[i] ?? "";
+          const alignment =
+            i === 0
+              ? ""
+              : i === STEPS.length - 1
+                ? "-translate-x-full"
+                : "-translate-x-1/2";
+          return (
+            <span
+              key={s}
+              className={`absolute ${position} ${alignment} whitespace-nowrap text-[10.5px] opacity-90`}
+            >
+              {s}
+            </span>
+          );
+        })}
       </div>
 
       <div className="mt-[14px] flex items-center justify-between border-t border-white/20 pt-3">
