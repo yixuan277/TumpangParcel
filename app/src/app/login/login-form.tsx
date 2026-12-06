@@ -92,11 +92,6 @@ export default function LoginForm() {
           placeholder="Your password"
           autoComplete="current-password"
         />
-        <p className="mt-1 text-right text-sm">
-          <Link href="/forgot-password" className="font-semibold text-teal-700 underline">
-            Forgot password?
-          </Link>
-        </p>
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
       {notice && (
@@ -116,6 +111,9 @@ export default function LoginForm() {
         <Link href="/onboarding" className="font-semibold text-teal-700 underline">
           Create an account
         </Link>
+      </p>
+      <p className="text-center text-xs text-gray-500">
+        Forgot your password? Email tumpangparcel.help@gmail.com
       </p>
     </form>
   );

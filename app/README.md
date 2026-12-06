@@ -37,7 +37,7 @@ all photos live in private storage buckets.
 
 ## How to test in 60 seconds
 
-1. Sign up and choose **Demo Kolej (for judges)** as your kolej.
+1. Sign up and choose **Demo Kolej** as your kolej.
 2. Open a second private/incognito window and sign up as another person (same demo kolej).
 3. In window 1, post a pickup request (📷 optional: upload a courier screenshot to see AI prefill).
 4. In window 2, open **Help collect parcels**, accept the request, then tap **Collected** at the "Bilik Parcel", upload a drop-off photo and **Mark delivered**.
