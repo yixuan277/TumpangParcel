@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
 import { compressImage } from "@/lib/image";
 import { toWaNumber } from "@/lib/phone";
+import { DemoWhatsAppButton } from "./demo-whatsapp-button";
 import { StickyBar } from "./sticky-bar";
 import { errorMessage } from "@/lib/errors";
 
@@ -117,7 +118,11 @@ export function RunnerCollectedActions({
       )}
 
       {isDemo ? (
-        <p className="text-xs text-ink-2">WhatsApp is turned off in demo mode.</p>
+        <DemoWhatsAppButton
+          label="Message on WhatsApp"
+          name="the owner"
+          prefilledText={waText}
+        />
       ) : (
       <a
         href={`https://wa.me/${toWaNumber(ownerWhatsapp)}?text=${encodeURIComponent(waText)}`}

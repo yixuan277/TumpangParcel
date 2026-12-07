@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
 import { toWaNumber } from "@/lib/phone";
+import { DemoWhatsAppButton } from "./demo-whatsapp-button";
 import { StickyBar } from "./sticky-bar";
 import { errorMessage } from "@/lib/errors";
 
@@ -59,7 +60,11 @@ export function RunnerAcceptedActions({
   const secondary = (
     <>
       {isDemo ? (
-        <p className="text-xs text-ink-2">WhatsApp is turned off in demo mode.</p>
+        <DemoWhatsAppButton
+          label={`Message ${ownerName} on WhatsApp`}
+          name={ownerName}
+          prefilledText={waText}
+        />
       ) : (
       <a
         href={`https://wa.me/${toWaNumber(ownerWhatsapp)}?text=${encodeURIComponent(waText)}`}

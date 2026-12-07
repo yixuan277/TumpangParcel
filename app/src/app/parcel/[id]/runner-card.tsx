@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/browser";
 import { formatTime } from "@/lib/format";
 import { toWaNumber } from "@/lib/phone";
+import { DemoWhatsAppButton } from "./demo-whatsapp-button";
 import { Avatar } from "@/components/avatar";
 import type { Parcel } from "@/lib/types";
 
@@ -59,7 +60,13 @@ export function RunnerCard({
         </div>
       </div>
       {isDemo ? (
-        <p className="text-xs text-ink-2">WhatsApp is turned off in demo mode.</p>
+        <div className="mt-3">
+          <DemoWhatsAppButton
+            label={`WhatsApp ${counterpart.name}`}
+            name={counterpart.name}
+            prefilledText={`Hi ${counterpart.name}, about my parcel pickup — `}
+          />
+        </div>
       ) : (
         <a
           href={waHref}
