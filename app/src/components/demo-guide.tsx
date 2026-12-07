@@ -112,7 +112,27 @@ export function DemoGuide({
     }
   }
 
-  if (!isDemo || hidden) return null;
+  if (!isDemo) return null;
+
+  // hidden state: offer a small way to bring the card back
+  if (hidden) {
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          try {
+            localStorage.removeItem(HIDDEN_KEY);
+          } catch {
+            // ignore
+          }
+          setHidden(false);
+        }}
+        className="self-end text-sm text-primary underline"
+      >
+        📋 Show demo guide
+      </button>
+    );
+  }
 
   return (
     <div className="card-v3 relative p-4">
