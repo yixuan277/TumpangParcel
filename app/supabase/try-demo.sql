@@ -183,7 +183,7 @@ begin
   if v_status = 'OPEN' and v_accepted_at is null and v_collected_at is null then
     -- find created_at
     if (select created_at from parcels where id = p_parcel_id)
-        <= now() - interval '8 seconds' then
+        <= now() - interval '5 seconds' then
       update parcels
       set status = 'ACCEPTED', runner_id = v_bot, accepted_at = now()
       where id = p_parcel_id and status = 'OPEN';
@@ -198,7 +198,7 @@ begin
     return 'OPEN';
 
   elsif v_status = 'ACCEPTED' and v_runner_id = v_bot
-        and v_accepted_at <= now() - interval '15 seconds' then
+        and v_accepted_at <= now() - interval '8 seconds' then
     update parcels
     set status = 'COLLECTED', collected_at = now()
     where id = p_parcel_id and status = 'ACCEPTED' and runner_id = v_bot;
@@ -210,7 +210,7 @@ begin
     return 'COLLECTED';
 
   elsif v_status = 'COLLECTED' and v_runner_id = v_bot
-        and v_collected_at <= now() - interval '15 seconds' then
+        and v_collected_at <= now() - interval '8 seconds' then
     update parcels
     set status = 'DELIVERED', delivered_at = now(),
         dropoff_photo_path = 'demo:sample'
