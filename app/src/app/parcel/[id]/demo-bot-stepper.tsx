@@ -29,14 +29,14 @@ export function DemoBotStepper({ parcel }: { parcel: Parcel }) {
       } catch {
         // ignore: demo polling is best-effort
       }
-    }, 4000);
+    }, 2000);
     return () => clearInterval(t);
   }, [parcel.id, parcel.status, router]);
 
   if (parcel.status !== "OPEN") return null;
   return (
     <p className="text-xs text-ink-2">
-      🤖 A demo runner will accept in a few seconds.
+      🤖 Ali (demo runner) will accept in a few seconds.
     </p>
   );
 }

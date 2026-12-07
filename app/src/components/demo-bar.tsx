@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
 import { unsubscribeForLogout } from "@/lib/use-push";
 import { DEMO_KOLEJ, type Profile } from "@/lib/types";
+import { DemoBotBackground } from "@/components/demo-bot-background";
 
 /**
  * Thin sticky bar shown at the top of every logged-in page for demo users:
@@ -33,6 +34,8 @@ export function DemoBar({ profile }: { profile: Profile }) {
   }
 
   return (
+    <>
+    <DemoBotBackground />
     <div className="sticky top-0 z-30 -mx-4 mb-3 flex items-center justify-between gap-3 bg-amber-tint px-4 py-2">
       <p className="text-xs font-semibold text-amber-text">
         Demo mode — nothing here is real.
@@ -46,6 +49,7 @@ export function DemoBar({ profile }: { profile: Profile }) {
         {leaving ? "Signing out…" : "Create my real account"}
       </button>
     </div>
+    </>
   );
 }
 
