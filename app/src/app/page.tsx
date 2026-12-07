@@ -4,11 +4,13 @@ import Link from "next/link";
 import { MapPin, Package, Footprints } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile, Parcel } from "@/lib/types";
+import { DEMO_KOLEJ } from "@/lib/types";
 import { NotificationBell } from "@/components/notification-bell";
 import { DemoBar } from "@/components/demo-bar";
 import { ProfileAvatarLink } from "@/components/profile-avatar-link";
 import { TabBar } from "@/components/tab-bar";
 import { HomeHero } from "@/components/home-hero";
+import { DemoGuide } from "@/components/demo-guide";
 import { MyParcelSections } from "./my-parcel-sections";
 
 async function getMe(): Promise<{ user: string; profile: Profile } | null> {
@@ -51,6 +53,28 @@ async function Greeting() {
         <NotificationBell />
       </div>
     </>
+  );
+}
+
+async function Guide() {
+  const me = await getMe();
+  if (!me) redirect("/onboarding");
+  if (me.profile.kolej !== DEMO_KOLEJ) return null;
+
+  const supabase = await createClient();
+  const { data: parcels } = await supabase
+    .from("parcels")
+    .select("*")
+    .or(`owner_id.eq.${me.user},runner_id.eq.${me.user}`)
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  return (
+    <DemoGuide
+      parcels={(parcels ?? []) as Parcel[]}
+      userId={me.user}
+      isDemo={true}
+    />
   );
 }
 
@@ -133,6 +157,10 @@ export default function Home() {
     <main className="flex flex-1 flex-col gap-3.5 py-[18px] pb-[150px]">
       <Suspense fallback={null}>
         <Greeting />
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <Guide />
       </Suspense>
 
       <Suspense fallback={null}>

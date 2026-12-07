@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
+import { getMyProfile } from "@/lib/profile-client";
+import { DEMO_KOLEJ } from "@/lib/types";
 import { ensureSession } from "@/lib/auth";
 import { formatTime } from "@/lib/format";
 import type { Notification } from "@/lib/types";
@@ -42,6 +44,22 @@ export default function NotificationsList() {
     const id = requestAnimationFrame(() => load());
     return () => cancelAnimationFrame(id);
   }, [load]);
+
+  // mark the demo "Check your Alerts" checklist row as seen
+  useEffect(() => {
+    let cancelled = false;
+    getMyProfile().then((profile) => {
+      if (cancelled || !profile || profile.kolej !== DEMO_KOLEJ) return;
+      try {
+        localStorage.setItem("tp-demo-alerts-seen", "1");
+      } catch {
+        // ignore
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function markRead(id: string, parcelId: string | null) {
     try {
