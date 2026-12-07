@@ -14,12 +14,20 @@ export function StatusStepper({ status }: { status: Parcel["status"] }) {
 
   return (
     <div className="flex flex-col">
-      <div className="mx-[2px] flex items-center">
+      {/* dots at 0%, 33.3%, 66.7%, 100% */}
+      <div className="flex items-center">
         {STEPS.map((step, i) => {
           const done = !cancelled && i < currentIdx;
           const now = !cancelled && i === currentIdx;
           return (
-            <span key={step.key} className="flex flex-1 items-center">
+            <span
+              key={step.key}
+              className={
+                i < STEPS.length - 1
+                  ? "flex flex-1 items-center"
+                  : "flex flex-none items-center"
+              }
+            >
               <span
                 className={`h-3.5 w-3.5 flex-none rounded-full border-2 ${
                   now
@@ -36,21 +44,32 @@ export function StatusStepper({ status }: { status: Parcel["status"] }) {
           );
         })}
       </div>
+      {/* labels positioned under their own dots */}
       <div
-        className={`flex justify-between text-[10.5px] ${
+        className={`relative mt-1 h-4 text-[10.5px] ${
           cancelled ? "text-ink-3" : "text-ink-2"
         }`}
       >
-        {STEPS.map((step, i) => (
-          <span
-            key={step.key}
-            className={
-              !cancelled && i === currentIdx ? "font-bold text-primary" : ""
-            }
-          >
-            {step.label}
-          </span>
-        ))}
+        {STEPS.map((step, i) => {
+          const position =
+            i === 0
+              ? "left-0"
+              : i === STEPS.length - 1
+                ? "right-0"
+                : { 1: "left-[33.333%]", 2: "left-[66.667%]" }[i] ?? "";
+          const alignment =
+            i === 0 ? "" : i === STEPS.length - 1 ? "" : "-translate-x-1/2";
+          return (
+            <span
+              key={step.key}
+              className={`absolute whitespace-nowrap ${position} ${alignment} ${
+                !cancelled && i === currentIdx ? "font-bold text-primary" : ""
+              }`}
+            >
+              {step.label}
+            </span>
+          );
+        })}
       </div>
     </div>
   );
